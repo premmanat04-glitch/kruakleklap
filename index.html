@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ครัวเคล็ดลับ</title>
+<meta name="theme-color" content="#1f5c3a">
+<meta name="description" content="เคล็ดลับทำอาหารไทยจากแม่ค้าและครัวบ้าน ไม่สอนวิธีทำ มีแต่เคล็ดที่ทำให้อร่อยกว่าเดิม">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ครัวเคล็ดลับ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* R4 PWA · แบบผสม 3+2+5
+   หน้าแรก = เคล็ดลับวันนี้ (โน้ตกระดาษแปะข้างเตา)
+   หน้าอ่าน = การ์ดทีละใบ พื้นมืด ตัวใหญ่ จอไม่ดับ (โหมดหน้าเตา)
+   แบรนด์ = สมุดสูตรลับแม่ลำเนาว์ (กระดาษครีม เส้นบรรทัด หมึกเขียวใบตอง)
+   สี: ใบตองเขียวเข้ม หลัก · ขมิ้นเหลือง รอง · พริกแดง เน้น · Kanit หัว Sarabun เนื้อ */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f1,#121512);--card:light-dark(#ffffff,#1b201c);--ink:light-dark(#1d221e,#eef0ea);
+--mute:light-dark(#5d665f,#a7b0a8);--leaf:light-dark(#1f5c3a,#2f8a57);--tur:#f4b400;--chili:#d7261e;
+--line:light-dark(#e6e1d4,#2b322d);--paper:light-dark(#fff6dc,#2a2618);--paperInk:light-dark(#3a2f12,#f3e6bf)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+h1,h2,h3,.k{font-family:Kanit,Sarabun,sans-serif;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+header{background:var(--leaf);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) 14px}
+header .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:700}
+h1 span{color:var(--tur)}
+.sub{opacity:.9;margin:4px 0 12px;font-size:15px}
+.pill{font-size:13px;background:rgba(255,255,255,.16);color:#fff;border:0;padding:6px 12px;border-radius:99px;white-space:nowrap;min-height:36px}
+.search{display:flex;background:#fff;border-radius:14px;overflow:hidden}
+.search input{flex:1;border:0;padding:13px 16px;font:16px Sarabun,sans-serif;color:#1d221e;background:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px max(5vw,16px) 30px}
+.view{display:none}.view.on{display:block}
+
+/* เคล็ดลับวันนี้ */
+.today{position:relative;background:var(--paper);color:var(--paperInk);border-radius:6px 22px 22px 22px;padding:26px 20px 18px;margin:6px 0 26px;box-shadow:0 10px 24px -14px rgba(0,0,0,.45);transform:rotate(-.6deg)}
+.today:before{content:"";position:absolute;top:-10px;left:28px;width:84px;height:22px;background:rgba(244,180,0,.55);transform:rotate(-4deg)}
+.today .lab{font:700 14px Kanit,sans-serif;letter-spacing:.04em;color:var(--chili)}
+.today .menu-n{font:500 15px Kanit,sans-serif;opacity:.8;margin:2px 0 8px}
+.today h2{font-size:clamp(23px,5.6vw,32px);line-height:1.3;font-weight:500}
+.today p{margin:10px 0 0;font-size:16px}
+.today .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:2px solid currentColor;background:transparent;color:inherit;border-radius:12px;padding:8px 14px;min-height:46px;font:600 15px Sarabun,sans-serif}
+.btn.solid{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.tur{background:var(--tur);border-color:var(--tur);color:#1d221e}
+
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.sec h2{font-size:22px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px;scroll-snap-type:x mandatory}
+.cat{flex:none;scroll-snap-align:start;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Kanit,sans-serif;padding:8px 16px;border-radius:12px;min-height:46px}
+.cat[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.menus{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.menu{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--ink);min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.menu b{font:700 18px/1.25 Kanit,sans-serif}
+.menu small{color:var(--mute);font-size:14px}
+.menu[aria-pressed=true]{border-color:var(--chili);box-shadow:0 0 0 2px var(--chili) inset}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;flex-wrap:wrap}
+.head h2{font-size:clamp(24px,5vw,32px);line-height:1.15}
+.head p{margin:0;color:var(--mute);font-size:15px}
+.tips{display:grid;gap:14px}
+@media(min-width:820px){.tips{grid-template-columns:1fr 1fr}}
+.tip{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px 72px;position:relative}
+.num{position:absolute;left:16px;top:16px;width:42px;height:42px;border-radius:12px;background:var(--chili);color:#fff;font:700 21px/42px Kanit,sans-serif;text-align:center}
+.tip h3{font-size:19px;line-height:1.4;font-weight:500;margin-bottom:6px}
+.why{color:var(--mute);font-size:16px;margin:0 0 10px}
+.why strong{color:var(--leaf);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tg{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.lv{font:600 13px Kanit,sans-serif;padding:2px 10px;border-radius:99px;color:#1d221e;background:#e9e4d6}
+.l2{background:var(--tur)}.l3{background:var(--chili);color:#fff}
+.stars{color:#e8a400;letter-spacing:1px;font-size:15px}.stars .off{color:light-dark(#d9d3c3,#3a413b)}
+.l2 .stars{color:#6b3f00}.l2 .stars .off{color:#6b3f00;opacity:.3}.l1 .stars .off{opacity:.6}
+.l3 .stars,.l3 .stars .off{color:#fff}.l3 .stars .off{opacity:.45}
+.cnt{font:600 13px Kanit,sans-serif;padding:2px 10px;border-radius:99px;background:light-dark(#e3f1e7,#173322);color:var(--leaf)}
+.cnt.zero{background:transparent;border:1px dashed var(--line);color:var(--mute);font-weight:500}
+.tip.wow3{border:2px solid var(--chili);box-shadow:0 6px 18px -10px var(--chili)}
+.toprow{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.rk{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 20px Kanit,sans-serif;background:light-dark(#efe9da,#2a302b);color:var(--ink)}
+.rk.g1{background:linear-gradient(145deg,#ffd75e,#e0a400);color:#3a2a00}.rk.g2{background:linear-gradient(145deg,#eef1f4,#aeb6bf);color:#2b3138}.rk.g3{background:linear-gradient(145deg,#f0b07a,#b86b32);color:#fff}
+.toprow h3{font-size:17px;line-height:1.4;margin:2px 0 6px;font-weight:500}
+.toprow small{color:var(--mute);display:block}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.howrank{background:var(--paper);color:var(--paperInk);border-radius:14px;padding:12px 14px;font-size:15px;margin:0 0 14px}
+.cb{font:600 13px Kanit,sans-serif;padding:2px 10px;border-radius:99px;background:var(--leaf);color:#fff}
+.foot{border-top:1px dashed var(--line);padding-top:10px}
+.src{font-size:14px;color:var(--mute);display:block;margin-bottom:8px}
+.src a{color:var(--leaf);font-weight:600}
+.fb{display:flex;gap:8px;flex-wrap:wrap}
+.tb{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 12px;font:600 14px Sarabun,sans-serif;min-height:44px}
+.tb[aria-pressed=true]{background:var(--tur);border-color:var(--tur);color:#1d221e}
+.tb.w[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.note{margin-top:26px;font-size:14px;color:var(--mute);border-left:4px solid var(--tur);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0}
+
+/* สมุดแม่ลำเนาว์ */
+.book{background:var(--paper);color:var(--paperInk);border-radius:8px 20px 20px 8px;border-left:14px solid var(--leaf);padding:22px 20px;box-shadow:0 10px 24px -14px rgba(0,0,0,.45);
+}
+.book .lab{font:700 14px Kanit,sans-serif;color:var(--chili)}
+.book h2{font-size:clamp(26px,6vw,36px);line-height:1.15;margin:4px 0 6px}
+.book p{margin:0 0 14px}
+.bitem{border-top:1px dashed light-dark(rgba(58,47,18,.3),rgba(243,230,191,.25));padding:12px 0}
+.bitem b{font:500 18px/1.4 Kanit,sans-serif;display:block}
+.bitem small{opacity:.8}
+.lock{margin-top:16px;padding:14px;border:2px dashed currentColor;border-radius:14px;opacity:.85}
+
+/* ผู้ร่วมแบ่งปัน + ส่งเคล็ด */
+.ppl{display:grid;gap:12px}
+.person{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--tur);color:#1d221e;font:700 22px/52px Kanit,sans-serif;text-align:center}
+.person b{font:700 18px Kanit,sans-serif;display:block}
+.person small{color:var(--mute);display:block}
+form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+label{font:600 15px Sarabun,sans-serif;display:grid;gap:6px}
+input,textarea,select{font:16px Sarabun,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.chk input{width:22px;height:22px;flex:none;margin-top:3px}
+.msg{padding:12px;border-radius:12px;background:var(--paper);color:var(--paperInk);display:none}
+
+/* แถบล่าง */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.tab{border:0;background:transparent;color:var(--mute);padding:8px 2px 10px;min-height:58px;font:600 15px Kanit,sans-serif;display:grid;justify-items:center;gap:2px}
+.tab i{font-style:normal;font-size:21px;line-height:1}
+.tab[aria-current=page]{color:var(--leaf);box-shadow:inset 0 3px 0 var(--leaf)}
+.tab[aria-current=page] i{transform:translateY(-1px)}
+
+/* โหมดหน้าเตา */
+#stove{position:fixed;inset:0;background:#0d0f0d;color:#f4f1e8;z-index:50;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) max(5vw,18px) calc(14px + env(safe-area-inset-bottom))}
+#stove.on{display:flex}
+.st-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.st-top b{font:700 18px Kanit,sans-serif;color:var(--tur)}
+.st-top span{font-size:14px;color:#a7b0a8}
+.x{border:2px solid #3a403b;background:transparent;color:#f4f1e8;border-radius:12px;min-width:48px;min-height:48px;font-size:22px}
+.st-card{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px;margin:0 auto;width:100%}
+.st-n{font:700 15px Kanit,sans-serif;color:var(--chili);margin-bottom:8px}
+.st-card h2{font:500 clamp(28px,7.5vw,46px)/1.35 Kanit,sans-serif}
+.st-card p{font-size:clamp(18px,4.4vw,22px);color:#c9cfc6;margin:18px 0 0}
+.st-card .src{color:#8f988f;margin-top:14px}
+.st-card .src a{color:#7fd19f}
+.st-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:0 auto;width:100%}
+.st-nav button{min-height:64px;border-radius:16px;border:0;font:700 20px Kanit,sans-serif}
+.prev{background:#232823;color:#f4f1e8}.next{background:var(--tur);color:#1d221e}
+.st-dots{display:flex;justify-content:center;gap:6px;margin:12px 0}
+.st-dots i{width:8px;height:8px;border-radius:50%;background:#3a403b}.st-dots i.on{background:var(--tur)}
+.wake{font-size:13px;color:#8f988f;text-align:center;margin-top:8px}
+
+/* ติดตั้ง */
+dialog{border:0;border-radius:20px;padding:0;max-width:min(440px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:22px}
+.dlg h2{font-size:22px;margin-bottom:10px}
+.dlg ol{padding-left:22px;margin:8px 0 16px}
+.dlg li{margin-bottom:8px}
+@media(prefers-reduced-motion:no-preference){.tip,.today{animation:up .25s ease both}@keyframes up{from{opacity:0;translate:0 6px}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="row"><h1>ครัว<span>เคล็ดลับ</span></h1><button class="pill" id="installBtn" type="button">ติดตั้งแอป</button></div>
+  <p class="sub">ไม่สอนวิธีทำ มีแต่เคล็ดลับที่ทำให้อร่อยกว่าเดิม</p>
+  <div class="search"><input id="q" type="search" placeholder="ค้นหา เช่น กรอบ, กะทิ, ไข่" aria-label="ค้นหาเคล็ดลับ"></div>
+</header>
+
+<main>
+<section class="view on" id="v-home">
+  <article class="today" id="today" aria-live="polite"></article>
+  <div class="sec"><h2>เลือกเมนู</h2></div>
+  <nav class="cats" id="cats" aria-label="หมวดอาหาร"></nav>
+  <div class="menus" id="menus"></div>
+  <div class="head"><div><h2 id="title"></h2><p id="count"></p></div><button class="btn solid" id="stoveBtn" type="button">โหมดหน้าเตา</button></div>
+  <div class="tips" id="tips"></div>
+  <p class="note">ต้นแบบทดลอง R6 · เคล็ดลับเรียบเรียงใหม่ด้วยคำของเรา กดชื่อแหล่งที่มาเพื่อดูต้นฉบับ · ยังไม่ได้ทดลองทำจริงทุกข้อ · ปุ่ม "ลองแล้วได้ผล" ตอนนี้จำไว้ในเครื่องคุณเท่านั้น</p>
+</section>
+
+<section class="view" id="v-book">
+  <div class="book">
+    <div class="lab">สมุดสูตรลับครอบครัว</div>
+    <h2>สมุดแม่ลำเนาว์</h2>
+    <p>เคล็ดจากครัวบ้านที่ส่งต่อกันในครอบครัว · ดูคลิปของแม่ได้ที่ช่อง <a href="https://www.youtube.com/channel/UCJ4ejgWPv_BVTRu1d7wWbaQ" target="_blank" rel="noopener" style="color:inherit;font-weight:600">แม่ลำเนาว์ เข้าครัว</a></p>
+    <div id="bookList"></div>
+    <div class="lock"><b class="k">เล่มเต็มกำลังจัดทำ</b><br>เปิดอ่านได้ทั้งเล่มด้วยการจ่ายครั้งเดียว ไม่มีรายเดือน · ราคา [ราคา]</div>
+  </div>
+</section>
+
+<section class="view" id="v-top">
+  <div class="sec"><h2>ท็อปเคล็ดว้าว</h2></div>
+  <div class="howrank"><b>ดาว</b> บอกว่าเคล็ดนั้นว้าวแค่ไหน (★★★ สูตรลับที่หาที่อื่นยาก) ทีมงานให้จากแหล่งที่มา<br><b>ลองแล้วได้ผล</b> คือจำนวนคนที่ทำตามแล้วกดยืนยัน อันดับเรียงจากยอดคนก่อน แล้วค่อยดูดาว</div>
+  <nav class="seg" id="topSeg" aria-label="ตัวกรองอันดับ"></nav>
+  <div id="topList"></div>
+  <p class="note" id="topNote"></p>
+</section>
+
+<section class="view" id="v-ppl">
+  <div class="sec"><h2>ผู้ร่วมแบ่งปัน</h2></div>
+  <p style="color:var(--mute);margin-top:0">ขอบคุณแม่ค้าและครัวบ้านที่บอกเคล็ดลับให้ทุกคนได้ลอง</p>
+  <div class="ppl" id="pplList"></div>
+</section>
+
+<section class="view" id="v-send">
+  <div class="sec"><h2>ส่งเคล็ดลับของคุณ</h2></div>
+  <p style="color:var(--mute);margin-top:0">มีเคล็ดที่ทำแล้วอร่อยกว่าเดิม ส่งมาเลย ทีมงานจะตรวจก่อนลง และใส่ชื่อคุณเป็นเครดิต</p>
+  <form id="sendForm">
+    <label>เมนู<input name="menu" required placeholder="เช่น ห่อหมก"></label>
+    <label>เคล็ดลับ<textarea name="tip" required placeholder="ทำอะไร ต่างจากที่คนทั่วไปทำยังไง"></textarea></label>
+    <label>ทำไมถึงได้ผล (ถ้ารู้)<textarea name="why" placeholder="ผลที่ได้ เช่น กรอบนานขึ้น ไม่แฉะ"></textarea></label>
+    <label>ชื่อที่ให้แสดงเป็นเครดิต<input name="name" required placeholder="เช่น ร้านป้าแดง ชุมพร"></label>
+    <label>ลิงก์ร้าน ช่อง หรือคลิป YouTube/TikTok (ถ้ามี)<input name="link" type="url" placeholder="https://"></label>
+    <label class="chk"><input type="checkbox" name="ok" required> <span>ยินยอมให้ครัวเคล็ดลับเรียบเรียงเคล็ดนี้ด้วยคำใหม่ เผยแพร่ในแอป และแสดงชื่อกับลิงก์ด้านบนเป็นเครดิต</span></label>
+    <button class="btn solid" type="submit">ส่งเคล็ดลับ</button>
+    <div class="msg" id="sendMsg" role="status"></div>
+  </form>
+</section>
+</main>
+
+<nav class="tabs" aria-label="เมนูหลัก">
+  <button class="tab" data-v="home" aria-current="page">เคล็ดลับ</button>
+  <button class="tab" data-v="top">ท็อปว้าว</button>
+  <button class="tab" data-v="book">สมุดแม่</button>
+  <button class="tab" data-v="ppl">ผู้แบ่งปัน</button>
+  <button class="tab" data-v="send">ส่งเคล็ด</button>
+</nav>
+
+<div id="stove" role="dialog" aria-modal="true" aria-label="โหมดหน้าเตา">
+  <div class="st-top"><div><b id="stMenu"></b><br><span id="stCount"></span></div><button class="x" id="stClose" aria-label="ปิด">✕</button></div>
+  <div class="st-card" id="stCard"></div>
+  <div class="st-dots" id="stDots"></div>
+  <div class="st-nav"><button class="prev" id="stPrev">ก่อนหน้า</button><button class="next" id="stNext">ถัดไป</button></div>
+  <div class="wake" id="stWake"></div>
+</div>
+
+<dialog id="installDlg"><div class="dlg">
+  <h2>ติดตั้งครัวเคล็ดลับบนมือถือ</h2>
+  <div id="installBody"></div>
+  <button class="btn solid" id="installClose" type="button">เข้าใจแล้ว</button>
+</div></dialog>
+
+<script>
+{
+const S={
+ mkKp:["แม่ลำเนาว์ เข้าครัว (YouTube): ผัดกะเพราโจร","https://www.youtube.com/watch?v=UQdFQN0CGfA"],
+ mkKg:["แม่ลำเนาว์ เข้าครัว (YouTube): กะเพรากุ้ง","https://www.youtube.com/watch?v=afHgt67xX9w"],
+ mkGs:["แม่ลำเนาว์ เข้าครัว (YouTube): แกงส้ม","https://www.youtube.com/watch?v=U9ovaYGhcbM"],
+ mkNy:["แม่ลำเนาว์ เข้าครัว (YouTube): ขนมจีนน้ำยากุ้ง","https://www.youtube.com/watch?v=7ObgsJU_rkI"],
+ mkP0:["แม่ลำเนาว์ เข้าครัว (YouTube): ไข่พะโล้สูตรแม่ลำเนาว์","https://www.youtube.com/watch?v=jjcBTIW5kNE"],
+ mkP1:["แม่ลำเนาว์ เข้าครัว (YouTube): ไข่พะโล้สีดำ Ep.1","https://www.youtube.com/watch?v=8FqC37Mea5U"],
+ mkP2:["แม่ลำเนาว์ เข้าครัว (YouTube): ไข่พะโล้สีดำ Ep.2","https://www.youtube.com/watch?v=tlhf2aFTAL8"],
+ mkGc:["แม่ลำเนาว์ เข้าครัว (YouTube): แกงเขียวหวานไก่","https://www.youtube.com/watch?v=S4de7Ho5yTc"],
+ mkKy:["แม่ลำเนาว์ เข้าครัว (YouTube): ข้าวยำ","https://www.youtube.com/watch?v=N4AYdTc5e0Y"],
+ jdang:["แม่ค้าห่อหมกชุมพร (เล่าให้เจ้าของแอปฟังหน้าร้าน 29 พ.ย. 2569)",""],
+ mich:["Michelin Guide (ร้านแสนยอด)","https://guide.michelin.com/th/th/article/dining-in/how-to-make-thai-pad-see-ew-thai-stir-fried-noodles-like-a-michelin-restaurant"],
+ wnPse:["Wongnai","https://www.wongnai.com/recipes/pad-se-ew-moo"],
+ wnPse2:["Wongnai","https://www.wongnai.com/recipes/ugc/6b6367b192c4476ca410d8b0c49bb7d7"],
+ yui:["TikTok เจ๊ยุ้ย กับข้าวพริกทอง",""],
+ norec:["Norecipes","https://norecipes.com/pad-see-ew-recipe/"],
+ sanook:["Sanook","https://www.sanook.com/news/9807102/"],
+ thaiger:["The Thaiger","https://thethaiger.com/th/news/1101070/"],
+ wnBoat:["Wongnai","https://www.wongnai.com/recipes/ugc/c906d40484e54d799b8528ce8e1cd23f"],
+ khaosod:["ข่าวสด เส้นทางเศรษฐี","https://www.khaosod.co.th/sentangsedtee/?p=78961"],
+ trHy:["ไทยรัฐออนไลน์","https://www.thairath.co.th/lifestyle/food/2886120"],
+ phol:["Phol Food Mafia","https://www.pholfoodmafia.com/?p=21569"],
+ wnHy:["Wongnai","https://www.wongnai.com/recipes/hat-yai-deep-fried-chicken"],
+ wnHy2:["Wongnai","https://www.wongnai.com/recipes/ugc/c7e5b2977ba742c4a7e27a171d533926"],
+ trFish:["ไทยรัฐออนไลน์","https://www.thairath.co.th/lifestyle/food/2895374"],
+ lemon:["Lemon8","https://www.lemon8-app.com/@waveeeeee6/7657704380698837505?region=us"],
+ wnMd:["Wongnai","https://www.wongnai.com/recipes/roasted-red-pork-with-rice"],
+ shopee:["Shopee Blog","https://shopee.co.th/blog/how-marinate-pork/amp/"],
+ trTy:["ไทยรัฐออนไลน์","https://www.thairath.co.th/lifestyle/food/1242239"],
+ gtkTy:["GotoKnow","https://www.gotoknow.org/posts/461207"],
+ gtkJas:["GotoKnow","https://www.gotoknow.org/posts/460928"],
+ wnKk:["Wongnai","https://www.wongnai.com/recipes/ka-nom-krok"],
+ htk:["Hot Thai Kitchen","https://hot-thai-kitchen.com/kanom-krok"],
+ ichef:["Inquiring Chef","https://inquiringchef.com/thai-coconut-pancakes-kanom-krok/"],
+ gtkKk:["GotoKnow","https://www.gotoknow.org/posts/357491"],
+ safe:["Wongnai (อ้างเกณฑ์ USDA FSIS)","https://www.wongnai.com/food-tips/how-long-can-food-sit-out"],
+ tv1:["เคล็ดลับจากรายการอาหาร (วิธี A)",""],
+ tv2:["เคล็ดลับจากรายการอาหาร (วิธี B)",""],
+ kkKt:["ครัวคุณต๋อย (ร้านคูณไทคูณ คลาสสิค)","https://www.kruakhuntoi.com/articletype2/%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%9C%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B9%81%E0%B8%AB%E0%B9%89%E0%B8%87-%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99/"],
+ kkSalt:["ครัวคุณต๋อย (ไก่บ้านทอดเกลือ)","https://www.kruakhuntoi.com/recipes/%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%AD%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%A5%E0%B8%B7%E0%B8%AD/"],
+ kkLeg:["ครัวคุณต๋อย (น่องไก่ทอดน้ำปลา)","https://www.kruakhuntoi.com/tips/%E0%B8%99%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%97%E0%B8%AD%E0%B8%94%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%9B%E0%B8%A5%E0%B8%B2/"],
+ kkGar:["ครัวคุณต๋อย (ไก่ทอดกระเทียม)","https://www.kruakhuntoi.com/recipes/%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%97%E0%B8%AD%E0%B8%94%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%B5%E0%B8%A2%E0%B8%A1/"],
+ kkUd:["ครัวคุณต๋อย (ร้านอุดมทรัพย์ ราดหน้าเสวย ลำปาง)","https://www.kruakhuntoi.com/recipes/%E0%B8%A3%E0%B8%B2%E0%B8%94%E0%B8%AB%E0%B8%99%E0%B9%89%E0%B8%B2%E0%B9%80%E0%B8%AA%E0%B8%A7%E0%B8%A2-%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AD%E0%B8%B8%E0%B8%94%E0%B8%A1%E0%B8%97%E0%B8%A3%E0%B8%B1/"],
+ michJk:["Michelin Guide (ไก่ทอดเจ๊กี)","https://guide.michelin.com/th/th/article/dining-in/how-to-cook-thai-fried-chicken-like-polo-fried-chicken-bangkok-chang"],
+ ksCr:["ข่าวสด เส้นทางเศรษฐี","https://www.khaosod.co.th/sentangsedtee/?p=78916"],
+ michBaan:["Michelin Guide (ร้านบ้าน เชฟต้น)","https://guide.michelin.com/th/th/article/dining-in/the-not-so-secret-phad-kaprao-recipe-from-chef-thitid-ton-tassanakajohn"],
+ silpa:["ศิลปวัฒนธรรม","https://www.silpa-mag.com/?p=3959"],
+ mtcKp:["มติชน (กฤช เหลือลมัย)","https://www.matichon.co.th/lifestyle/news_827757"],
+ kkNl:["ครัวคุณต๋อย (กะเพราหนำเลี๊ยบหมูสับ)","https://www.kruakhuntoi.com/"],
+ kkMk:["ครัวคุณต๋อย (กะเพราหมูสับหมี่กรอบ)","https://www.kruakhuntoi.com/recipes/%E0%B8%81%E0%B8%B0%E0%B9%80%E0%B8%9E%E0%B8%A3%E0%B8%B2%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%AA%E0%B8%B1%E0%B8%9A%E0%B8%AB%E0%B8%A1%E0%B8%B5%E0%B9%88%E0%B8%81%E0%B8%A3%E0%B8%AD%E0%B8%9A/"],
+ kkPai:["ครัวคุณต๋อย (ร้านส้มตำเจ๊ไพ จอมเทียน)","https://www.kruakhuntoi.com/recipes/%E0%B8%AA%E0%B9%89%E0%B8%A1%E0%B8%95%E0%B8%B3%E0%B8%9B%E0%B8%B9%E0%B8%94%E0%B8%B3-%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AA%E0%B9%89%E0%B8%A1%E0%B8%95%E0%B8%B3%E0%B9%80%E0%B8%88%E0%B9%8A%E0%B9%84/"],
+ kkNk:["ครัวคุณต๋อย (ตำหนองคาย)","https://www.kruakhuntoi.com/recipes/%E0%B8%95%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%A2-2/"],
+ kkPp:["ครัวคุณต๋อย (เส้นมะละกอกรอบ)","https://www.kruakhuntoi.com/articletype1/%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%A7%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%95%E0%B9%8B%E0%B8%AD%E0%B8%A2-%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%9A%E0%B8%AD%E0%B8%81-%E0%B9%80%E0%B8%84%E0%B8%A5%E0%B9%87/"],
+ tvG:["เคล็ดลับจากรายการอาหาร",""],
+ cdG:["Cookidoo (สูตรใส่โหระพาในเครื่องแกง)","https://cookidoo.international/recipes/recipe/en/r921192"],
+ trHp:["ไทยรัฐออนไลน์ (สรรพคุณโหระพา)","https://www.thairath.co.th/lifestyle/food/2946147"],
+ hdHp:["HDmall (โหระพา ตำรายาพื้นบ้าน)","https://hdmall.co.th/plants-herbs/plant/horapha/benefits/index.md"],
+ wtct:["What To Cook Today","https://whattocooktoday.com/how-to-clean-and-prepare-pig-stomach.html"],
+ duang:["เคล็ดลับร้านราดหน้าเจ้าดังในชุมพร",""],
+ se:["Serious Eats (เผยแพร่ซ้ำบน AOL)","https://www.aol.com/yes-double-dipping-gross-alters-180000860.html"],
+ shopeeRn:["Shopee Blog","https://shopee.co.th/blog/what-flour-for-rad-naa/amp/"],
+ htkRn:["Hot Thai Kitchen","https://hot-thai-kitchen.com/blog/page/4"],
+ fr:["Food Republic","https://www.foodrepublic.com/1550968/baking-soda-ingredient-stir-fry-meat"],
+ imp:["Imperial College London","https://blogs.imperial.ac.uk/physics-of-cooking/2015/02/"],
+ wnRev:["Wongnai (รีวิวร้าน)","https://www.wongnai.com/photos/36d390b4b3334ee6a71b5984bdc9ff76"],
+ kkSg:["ครัวคุณต๋อย (ข้าวมันไก่สูตรต้นตำรับสิงคโปร์)","https://www.kruakhuntoi.com/tips/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%A1%E0%B8%B1%E0%B8%99%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%AA%E0%B8%B9%E0%B8%95%E0%B8%A3%E0%B8%95%E0%B9%89%E0%B8%99%E0%B8%95%E0%B8%B3%E0%B8%A3%E0%B8%B1%E0%B8%9A/"],
+ kkKt2:["ครัวคุณต๋อย (ร้านโกตี๋ข้าวมันไก่ไหหลำ)","https://www.kruakhuntoi.com/สูตรอาหารคาว/ข้าวมันไก่ตอน-สูตรไหหลำ-"],
+ kkNj:["ครัวคุณต๋อย (น้ำจิ้มข้าวมันไก่)","https://www.kruakhuntoi.com/tips/%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%88%E0%B8%B4%E0%B9%89%E0%B8%A1%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%A1%E0%B8%B1%E0%B8%99%E0%B9%84%E0%B8%81%E0%B9%88/"],
+ sbsKmk:["SBS Food","https://www.sbs.com.au/food/recipe/dans-hainanese-chicken-rice/xwmoemhbh"],
+ gtKmk:["Gourmet Traveller","https://www.gourmettraveller.com.au/recipe/mains/hainanese-chicken-rice-14223/"],
+ shopeeKmk:["Shopee Blog","https://shopee.co.th/blog/how-cook-steam-chicken-with-rice/"],
+ woks:["The Woks of Life","https://www.thewoksoflife.com/hainanese-chicken-rice/"],
+ fsafe:["FoodSafety.gov (รัฐบาลสหรัฐฯ)","https://www.foodsafety.gov/print/pdf/node/10"],
+ icKk:["Inquiring Chef","https://www.inquiringchef.com/how-to-make-toasted-rice-powder-khao-khua"],
+ plat:["Platings + Pairings","https://www.platingsandpairings.com/toasted-rice-powder/"],
+ htkKk:["Hot Thai Kitchen","https://hot-thai-kitchen.com/how-to-make-toasted-rice-powder"],
+ nart:["Cooking with Nart","https://www.cookingwithnart.com/wprm_print/3640"],
+ splend:["The Splendid Table","https://www.splendidtable.org/recipes/chicken-larb-0"],
+ wnLabHome:["Wongnai (สูตรบ้าน)","https://www.wongnai.com/recipes/ugc/e6dd151a6e924f8d9f1bc4dc2f97812e"],
+ kkKjl:["ครัวคุณต๋อย (ไข่เจียวลาบ)","https://www.kruakhuntoi.com/tips/%E0%B9%84%E0%B8%82%E0%B9%88%E0%B9%80%E0%B8%88%E0%B8%B5%E0%B8%A2%E0%B8%A7%E0%B8%A5%E0%B8%B2%E0%B8%9A/"],
+ wnLab:["Wongnai","https://www.wongnai.com/recipes/spicy-minced-pork"],
+ wnLabFry:["Wongnai (ลาบหมูทอด)","https://www.wongnai.com/recipes/ugc/fee2e37e914247c38b7462c9cb5d77b6"],
+ ownNd:["เจ้าของร้านก๋วยเตี๋ยวแห่งหนึ่งเล่า",""],
+ kkKte:["ครัวคุณต๋อย (ก๋วยเตี๋ยวไข่ต้มยำ)","https://www.kruakhuntoi.com/recipes/%E0%B8%81%E0%B9%8B%E0%B8%A7%E0%B8%A2%E0%B9%80%E0%B8%95%E0%B8%B5%E0%B9%8B%E0%B8%A2%E0%B8%A7%E0%B9%84%E0%B8%82%E0%B9%88%E0%B8%95%E0%B9%89%E0%B8%A1%E0%B8%A2%E0%B8%B3/"],
+ kkMsr:["ครัวคุณต๋อย (ครัวแม่ศรีเรือน ก๋วยเตี๋ยวไก่)","https://www.kruakhuntoi.com/restaurant/%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%A7%E0%B9%81%E0%B8%A1%E0%B9%88%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%99-%E0%B8%81%E0%B9%8B%E0%B8%A7%E0%B8%A2%E0%B9%80%E0%B8%95%E0%B8%B5/"],
+ kkSp:["ครัวคุณต๋อย (คอหมูย่าง สวนอาหารซุ้มไผ่)","https://www.kruakhuntoi.com/recipes/%E0%B8%84%E0%B8%AD%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%A2%E0%B9%88%E0%B8%B2%E0%B8%87-%E0%B8%AA%E0%B8%A7%E0%B8%99%E0%B8%AD%E0%B8%B2%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%8B%E0%B8%B8%E0%B9%89%E0%B8%A1-2/"],
+ kkVd:["ครัวคุณต๋อย (คอหมูย่างกระทะร้อน ร้านวิวดี)","https://www.kruakhuntoi.com/retrospective/%E0%B8%84%E0%B8%AD%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%A2%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B8%B0%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%99/"],
+ kkHai:["ครัวคุณต๋อย (ร้าน Hai ส้มตำคอนแวนต์)","https://www.kruakhuntoi.com/recipes/%E0%B8%AD%E0%B8%A3%E0%B9%88%E0%B8%AD%E0%B8%A2%E0%B9%81%E0%B8%96%E0%B8%A7%E0%B8%99%E0%B8%B5%E0%B9%89%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%8B%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%A7/"],
+ kkMq:["ครัวคุณต๋อย (วัตถุดิบหมักหมู)","https://www.kruakhuntoi.com/tips/%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%96%E0%B8%B8%E0%B8%94%E0%B8%B4%E0%B8%9A%E0%B8%AB%E0%B8%A1%E0%B8%B1%E0%B8%81%E0%B8%AB%E0%B8%A1%E0%B8%B9/"],
+ nartKm:["Cooking with Nart (Kor Moo Yang)","https://www.cookingwithnart.com/?p=4297"],
+ wnKm:["Wongnai (คอหมูย่างหมักน้ำตาลมะพร้าว)","https://www.wongnai.com/recipes/ugc/85be181f5fca4904a8731c50dd34c02b"],
+ apk:["Alvin's Penthouse Kitchen (HK01)","https://www.hk01.com/%E6%95%99%E7%85%AE/544216"],
+ usdaG:["USDA FSIS (Grilling Food Safely)","https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/grilling-food-safely"],
+ kkKs:["ครัวคุณต๋อย (กิมซุนหมูปิ้งประเทศไทย)","https://www.kruakhuntoi.com/restaurant/%E0%B8%81%E0%B8%B4%E0%B8%A1%E0%B8%8B%E0%B8%B8%E0%B8%99%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%9B%E0%B8%B4%E0%B9%89%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2/"],
+ htkMp:["Hot Thai Kitchen (Moo Ping)","https://hot-thai-kitchen.com/bbq-pork-skewers"],
+ hitMp:["Hungry in Thailand (Moo Ping)","https://hungryinthailand.com/moo-ping/"],
+ tfMp:["Thai Foodie (Moo Ping)","https://thai-foodie.com/thaifood/thai-grilled-pork-mu-ping-%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%9B%E0%B8%B4%E0%B9%89%E0%B8%87/"],
+ gbcMp:["Great British Chefs (Moo Ping)","https://www.greatbritishchefs.com/recipes/moo-ping-recipe"],
+ stdMp:["THE STANDARD (สงครามหมูปิ้ง)","https://thestandard.co/taste-grilled-pork-war/"],
+ msMp:["Milk Street (Moo Ping)","https://www.177milkstreet.com/2019/04/thailand-bangkok-pork-skewers-barbeque-chili-lime"],
+ bbqf:["BarbecueFAQ (Moo Ping)","https://barbecuefaq.com/?p=23201"],
+ kkMk:["ครัวคุณต๋อย (หมูกรอบ)","https://www.kruakhuntoi.com/recipes/%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%81%E0%B8%A3%E0%B8%AD%E0%B8%9A-2/"],
+ kkCs:["ครัวคุณต๋อย (หมูกรอบชาชู ร้านอ้วนนะ)","https://kruakhuntoi.com/%E0%B8%AA%E0%B8%B9%E0%B8%95%E0%B8%A3%E0%B8%AD%E0%B8%B2%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%84%E0%B8%B2%E0%B8%A7/%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%81%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B8%8A%E0%B8%B2%E0%B8%8A%E0%B8%B9-"],
+ michMk:["MICHELIN Guide (เคล็ดลับหมูกรอบจากร้านมิชลิน)","https://guide.michelin.com/th/th/article/dining-in/restaurant-secrets-make-crispy-pork-belly-like-michelin-restaurants"],
+ shopeeMk:["Shopee Blog (หมูกรอบ)","https://shopee.co.th/blog/how-make-crispy-pork-belly/"],
+ sanookMk:["Sanook (วิธีทำหมูกรอบ)","https://www.sanook.com/women/261997/"],
+ cpMk:["Cookpad (Thai style crispy pork)","https://cookpad.com/us/recipes/337268"],
+ yanMk:["Yan Kitchen (Crispy Pork Belly)","https://yankitchen.squarespace.com/english-blog/crispy-pork-belly"],
+ cjMk:["CJ Eats (Crispy Pork Belly)","https://cjeatsrecipes.com/?p=1225"],
+ usdaT:["USDA FSIS (How Temperatures Affect Food)","https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/how-temperatures-affect-food"],
+ tsBkk:["กรุงเทพธุรกิจ (ทายาทขาหมูตรอกซุง)","https://www.bangkokbiznews.com/lifestyle/food/1072900"],
+ htkKkm:["Hot Thai Kitchen (Kao Ka Moo)","https://hot-thai-kitchen.com/kao-ka-moo-braised-pork-leg"],
+ wnKkm:["Wongnai (ขาหมูพะโล้ทำขายรวย)","https://www.wongnai.com/recipes/ugc/462b11f2aa8b43a1b7abe86c7df97ef6"],
+ wnPalo:["Wongnai (หมูพะโล้)","https://www.wongnai.com/recipes/ugc/d05881c8fa7c47308e4a591c8a4f7866"],
+ kkKuro:["ครัวคุณต๋อย (ข้าวขาหมูคุโรบุตะ)","https://www.kruakhuntoi.com/recipes/%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%82%E0%B8%B2%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B8%84%E0%B8%B8%E0%B9%82%E0%B8%A3%E0%B8%9A%E0%B8%B8%E0%B8%95%E0%B8%B0/"],
+ kkRoti:["ครัวคุณต๋อย (โรตีกรอบเนยนม)","https://www.kruakhuntoi.com/recipes/%E0%B9%82%E0%B8%A3%E0%B8%95%E0%B8%B5%E0%B8%81%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B9%80%E0%B8%99%E0%B8%A2%E0%B8%99%E0%B8%A1/"],
+ kkMtb:["ครัวคุณต๋อย (ธันย์โรตีมะตะบะ)","https://www.kruakhuntoi.com/recipes/%E0%B8%A1%E0%B8%B0%E0%B8%95%E0%B8%B0%E0%B8%9A%E0%B8%B0%E0%B9%84%E0%B8%81%E0%B9%88-%E0%B8%98%E0%B8%B1%E0%B8%99%E0%B8%A2%E0%B9%8C%E0%B9%82%E0%B8%A3%E0%B8%95%E0%B8%B5%E0%B8%A1%E0%B8%B0%E0%B8%95%E0%B8%B0/"],
+ kkRotiH:["ครัวคุณต๋อย (โรตีโฮมเมด)","https://www.kruakhuntoi.com/tips/%E0%B9%82%E0%B8%A3%E0%B8%95%E0%B8%B5%E0%B9%82%E0%B8%AE%E0%B8%A1%E0%B9%80%E0%B8%A1%E0%B8%94/"],
+ rotiKing:["delicious. magazine (Roti King)","https://www.deliciousmagazine.co.uk/?p=73143"],
+ cpRoti:["Cookpad (โรตี)","https://cookpad.com/th/recipes/708668"],
+ trYusuf:["ไทยรัฐ (ร้านยูซุฟคาน)","https://www.thairath.co.th/newspaper/2911248"],
+ charn:["ชาญ (วิธีชงชาไทยเย็น)","https://sites.google.com/view/charnthaitea/brewing-instructions"],
+ kitchp:["KitchPrep (Thai Iced Tea Ratio)","https://kitchprep.com/thai-iced-tea-with-condensed-milk/"],
+ wsTea:["Wok & Skillet (Thai Iced Tea)","https://www.wokandskillet.com/how-to-make-thai-iced-tea/"],
+ hitTea:["Hungry in Thailand (Thai Tea)","https://hungryinthailand.com/how-to-make-thai-tea/"],
+ htkTea:["Hot Thai Kitchen (Thai Iced Tea)","https://hot-thai-kitchen.com/thai-iced-tea"],
+ wnTea1:["Wongnai (ชาไทยเย็นๆจ้า)","https://www.wongnai.com/recipes/ugc/1fb0c992d29c45ae8899a5d1a3c382ff"],
+ wnTea2:["Wongnai (ชาเย็น เก็บได้ 3–5 วัน)","https://www.wongnai.com/recipes/ugc/8ab16bfe80b4460abfd0dfef64e8dfd5"],
+ wnTea3:["Wongnai (สูตรชาไทย)","https://www.wongnai.com/recipes/thai-tea-recipe"],
+ ohcTea:["Oh, How Civilized (Thai Iced Tea)","https://www.ohhowcivilized.com/best-thai-iced-tea/"],
+ atkBf:["America's Test Kitchen (Batter-Fried Chicken)","https://www.americastestkitchen.com/cookscountry/recipes/4836-batter-fried-chicken"],
+ ttMilk:["Tasting Table (นมผงช่วยให้เนื้อขึ้นสี)","https://tastingtable.com/1151762/the-ingredient-to-help-your-chicken-brown-to-perfection"],
+ sunsetFc:["Sunset (Fried Chicken)","https://sunset.com/?p=12194"],
+ ownKj:["สูตรแม่ลำเนาว์ (คุณแม่ของเจ้าของแอป · เคยเผยแพร่ทาง YouTube)",""],
+ ownMu:["เคล็ดจากเจ้าของแอป",""],
+ usdaPk:["USDA FSIS (Fresh Pork from Farm to Table)","https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/meat-catfish/fresh-pork-farm-table"],
+ ownKd:["เทคนิคที่เผยแพร่ในโซเชียล (ไม่ทราบต้นทาง)",""],
+ fdaEgg:["FDA (Egg Safety)","https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety"],
+ fdaMom:["FDA (Food Safety for Moms-to-Be)","https://www.fda.gov/food/people-risk-foodborne-illness/cooking-food-safety-moms-be"],
+ ddcHoy:["กรมควบคุมโรค (ผ่าน InfoQuest)","https://www.infoquest.co.th/?p=171149"],
+ htkPp:["Hot Thai Kitchen (Crispy Spring Rolls)","https://hot-thai-kitchen.com/crispy-spring-rolls"],
+ rsPp:["รสรินทร์ (ปอเปี๊ยะทอด)","https://www.rosalynth.com/home/2021/12/31/%E0%B8%9B%E0%B8%AD%E0%B9%80%E0%B8%9B%E0%B8%B5%E0%B9%8A%E0%B8%A2%E0%B8%B0%E0%B8%97%E0%B8%AD%E0%B8%94-deep-fried-spring-roll/"],
+ ttPp:["Tasting Table (Egg Rolls Not Soggy)","https://www.tastingtable.com/1633867/best-method-pork-egg-rolls-not-soggy/"],
+ l8Pp:["Lemon8 (ปอเปี๊ยะวุ้นเส้นทอด ทำขาย)","https://www.lemon8-app.com/@cheffonkonkrua/7398110271811748353?region=th"],
+ l8Pp2:["Lemon8 (ปอเปี๊ยะทอดกรอบสีทอง)","https://www.lemon8-app.com/@meow.welove/7440317862478217745?region=th"],
+ l8Pp3:["Lemon8 (ปอเปี๊ยะจิ๋ว ทำขาย)","https://www.lemon8-app.com/@darunee2021/7562815114584687124?region=th"],
+ ofmFr:["OfficeMate Blog (ของทอดกรอบนาน)","https://www.ofm.co.th/blog/%E0%B9%80%E0%B8%84%E0%B8%A5%E0%B9%87%E0%B8%94%E0%B8%A5%E0%B8%B1%E0%B8%9A-%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%97%E0%B8%AD%E0%B8%94-%E0%B8%81%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B8%99%E0%B8%B2%E0%B8%99/amp/"],
+ mgrQe:["ผู้จัดการออนไลน์ (ไข่นกกระทาเสียบไม้ สระบุรี)","https://mgronline.com/smes/detail/9650000047210"],
+ fdaEgg2:["FDA (Egg Safety: What You Need to Know)","https://www.fda.gov/food/buy-store-serve-safe-food/egg-safety-what-you-need-know"],
+ usdaH:["USDA FSIS (Food Safety Basics)","https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/steps-keep-food-safe"],
+ ownPp:["เทคนิคร้านปลาเผา (เจ้าของแอปเล่า)",""],
+ etfPp:["Eating Thai Food (Pla Pao)","https://www.umami.recipes/recipe/u8nm7gxzmqifARcyIcRc"],
+ htkPp:["Hot Thai Kitchen (ปลาเผาเกลือ)","https://hot-thai-kitchen.com/salt-crusted-fish"],
+ rctPp:["Rachel Cooks Thai (ปลาเผาเกลือ)","https://rachelcooksthai.com/salt-crusted-grilled-fish/"],
+ ownPd:["เทคนิคร้านปลาดุกย่าง (เจ้าของแอปเล่า)",""],
+ stdDuk:["THE STANDARD (ร้านดุกมั้ง)","https://thestandard.co/duke-munk/"],
+ mgrLc:["ผู้จัดการออนไลน์ (ลูกชิ้นจอมยุทธ)","https://mgronline.com/smes/detail/9640000028501"],
+ biLc:["Brand Inside (แฟรนไชส์ลูกชิ้นปลาระเบิด)","https://brandinside.asia/giant-explosive-fish-balls-story/"],
+ wnLcR:["Wongnai (รีวิวร้านลูกชิ้นปลาทอด)","https://www.wongnai.com/reviews/0757e26513e642c481d12e0acde47785"],
+ wnLcS:["Wongnai (น้ำจิ้มลูกชิ้น)","https://www.wongnai.com/food-tips/pork-balls-dipping-sauce"],
+ wnLcB:["Wongnai (รีวิวลูกชิ้นปลาระเบิด)","https://www.wongnai.com/photos/0f6302464a37414480dfdf963862084f"],
+ htkPtg:["Hot Thai Kitchen (Pa Tong Go)","https://hot-thai-kitchen.com/pa-tong-go/print/8118"],
+ ksPtg:["ข่าวสด เส้นทางเศรษฐี (หลักสูตรปาท่องโก๋)","https://www.khaosod.co.th/sentangsedtee/?p=92355"],
+ ssPtg:["She Simmers (Pa Thong Ko)","https://shesimmers.com/2012/08/pa-thong-ko-thai-style-chinese-crullers-%E0%B8%9B%E0%B8%B2%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B9%82%E0%B8%81%E0%B9%8B.html"],
+ kkKlt:["ครัวคุณต๋อย (กล้วยทอด)","https://www.kruakhuntoi.com/tips/%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%A7%E0%B8%A2%E0%B8%97%E0%B8%AD%E0%B8%94/"],
+ ksWd:["ข่าวสด (กล้วยทอดเจ๊วันดี วัดไร่ขิง)","https://www.khaosod.co.th/sentangsedtee/?p=21007"],
+ ksR5:["ข่าวสด (กล้วยแขกพระราม 5)","https://www.khaosod.co.th/sentangsedtee/?p=2458"],
+ wnPhp:["Wongnai (กล้วยทอดผู้พัน)","https://www.wongnai.com/photos/f8b631b925164fdead0a4e5f8e7ecc02"],
+ ltKlt:["LINE TODAY (กล้วยทอดแป้งสูตรกลอย)","https://today.line.me/th/v3/article/VxGM9Bl"],
+ nnKlt:["แนวหน้า (ร้านกล้วยทอด)","https://www.naewna.com/likesara/624300"],
+ omnTm:["Omnivore's Cookbook (อ้าง She Simmers)","https://omnivorescookbook.com/thai-fish-cakes/"],
+ pholTm:["พลพรรคนักปรุง (ทอดมันปลากราย)","https://www.pholfoodmafia.com/?p=23134"],
+ wnTm:["Wongnai (ทอดมันปลากราย)","https://www.wongnai.com/recipes/fish-cake"],
+ tidTm:["TrueID Food (ทอดมัน)","https://food.trueid.net/detail/q4onGOY9nbdX"],
+ ksSat:["ข่าวสด (สูตรหมูสะเต๊ะทำขาย)","https://www.khaosod.co.th/sentangsedtee/?p=228860"],
+ wnSat:["Wongnai (หมูสะเต๊ะ)","https://www.wongnai.com/recipes/pork-satay"],
+ wnBsat:["Wongnai (เนื้อสะเต๊ะ)","https://www.wongnai.com/recipes/ugc/b132198f5deb46a1bccedc5d6f166eb4"],
+ wnCsat:["Wongnai (ไก่สะเต๊ะ)","https://www.wongnai.com/recipes/ugc/035bbf8af8644008affd81aef19fb052"],
+ jircas:["JIRCAS (ฐานข้อมูลอาหารหมักไทย)","https://www.jircas.go.jp/en/database/thaifermented/sai-krork-prieo"],
+ wikiSk:["Wikipedia (Sai krok Isan)","https://en.wikipedia.org/wiki/Sai_krok_Isan"],
+ dnSk:["เดลินิวส์ (อุ๋งอิ๋งไส้กรอก)","https://www.dailynews.co.th/articles/5319762/"],
+ ownHy:["เทคนิคร้านไก่ทอดหาดใหญ่ (เจ้าของแอปเล่า)",""],
+ ownFc:["เทคนิคร้านไก่ทอด (เจ้าของแอปเล่า)",""]
+};
+const LV={1:"ระดับ 1 รู้แล้วต่างชัด",2:"ระดับ 2 ไม่น่าเชื่อ",3:"ระดับ 3 สูตรลับตระกูล"};
+const CATS=[{id:"stir",name:"ผัด"},{id:"rice",name:"ข้าว"},{id:"tam",name:"ตำ ยำ ลาบ"},{id:"curry",name:"แกง"},{id:"raw",name:"เตรียมวัตถุดิบ"},{id:"noodle",name:"เส้น"},{id:"fry",name:"ทอด ย่าง"},{id:"sweet",name:"ขนมหวาน"},{id:"snack",name:"ของทานเล่น"},{id:"drink",name:"เครื่องดื่ม"}];
+const MENUS=[
+{id:"kpj",cat:"stir",name:"กะเพราโจร (หมูสับ)",tips:[
+ ["คลุกหมูบดกับเครื่องปรุงก่อน แล้วเอากระเทียม พริกขี้หนูสวน ใบกะเพราที่โขลกแล้วลงคลุก จากนั้นสับทั้งหมดรวมกันให้ละเอียด","เครื่องเข้าเนื้อหมูทั่วถึง สังเกตได้ว่าพร้อมเมื่อกระเทียมกับใบกะเพราละเอียดเข้ากับหมูบด",["mkKp"],3,["รส-กลิ่น","เนื้อสัมผัส"]],
+ ["รวนหมูในกระทะร้อนไฟกลางโดยไม่ใส่น้ำมัน","ผัดไปสักพักมันจากหมูจะค่อยๆ ออกมาเอง",["mkKp"],2,["รส-กลิ่น"]],
+ ["ใช้หมูติดมันส่วนสะโพกขาหน้า พริกขี้หนูสวนสีแดง และใส่ดอกกะเพราลงไปด้วยตอนท้าย","แม่บอกว่าเป็นเคล็ดหลักของกะเพราโจรสูตรนี้",["mkKp"],2,["วัตถุดิบ","รส-กลิ่น"]]]},
+{id:"kpg",cat:"stir",name:"กะเพรากุ้ง",tips:[
+ ["โขลกใบและยอดกะเพราอ่อนพร้อมกระเทียมไทยและพริกก่อนผัด","ต้องการให้กลิ่นหอมระเหยของกะเพราออกมามากขึ้น",["mkKg"],2,["รส-กลิ่น"]],
+ ["ใช้พริกขี้หนูสวนสีเขียวอมเหลือง และไม่ใช้ซีอิ๊วดำ","เป็นข้อกำหนดของสูตรแม่ลำเนาว์ "+"(คลิปไม่ได้บอกเหตุผล)",["mkKg"],2,["วัตถุดิบ"]],
+ ["ตักกะเพรากุ้งขึ้นแล้ว เอาข้าวสวยร้อนลงผัดกับน้ำซอสที่เหลือในกระทะ","ข้าวทุกเม็ดได้สีและกลิ่นของน้ำซอส น่ากินขึ้น",["mkKg"],3,["รส-กลิ่น","กำไร-การขาย"]]]},
+{id:"gs",cat:"curry",name:"แกงส้มแบบใต้ (ปลา กุ้ง)",tips:[
+ ["ปั่นเครื่องแกงส้มกับน้ำต้มกุ้ง แทนน้ำเปล่า","ได้น้ำแกงสีสวย",["mkGs"],2,["รส-กลิ่น","สีสัน-หน้าตา"]],
+ ["ทำเครื่องแกงด้วยพริกขี้หนูสวนสีแดง และไม่ใส่เม็ดพริก","แม่บอกว่าเป็นเคล็ดลับสำคัญ "+"(คลิปไม่ได้บอกเหตุผล)",["mkGs"],2,["วัตถุดิบ"]],
+ ["เปรี้ยวด้วยส้มจี๊ด ถ้าไม่มีใช้มะนาว แต่ไม่ใช้มะขาม","มะขามทำให้สีแกงส้มเปลี่ยน และรสแกงส้มต้องเปรี้ยวนำ",["mkGs"],2,["สีสัน-หน้าตา","รส-กลิ่น"]]]},
+{id:"ny",cat:"noodle",name:"ขนมจีนน้ำยากุ้ง",tips:[
+ ["หมักกุ้งกับเกลือและน้ำตาลก่อนเอาไปทำน้ำยา","กุ้งมีรสหวานๆ เค็มๆ น้ำยาอร่อยขึ้น",["mkNy"],2,["รส-กลิ่น"]],
+ ["น้ำที่ออกจากกุ้งตอนหมัก อย่าเททิ้ง เก็บไว้ปั่นรวมกับเนื้อกุ้ง","แม่บอกว่าน้ำนี้อร่อย ไม่ควรทิ้ง",["mkNy"],3,["รส-กลิ่น","กำไร-การขาย"]],
+ ["ใส่กระชายให้มาก ให้น้ำยาได้กลิ่นกระชายชัด","กลิ่นกระชายคือหัวใจของน้ำยา",["mkNy"],1,["รส-กลิ่น"]]]},
+{id:"pl",cat:"curry",name:"ไข่พะโล้หมูสามชั้น (สีดำ)",tips:[
+ ["ลวกหมูสามชั้นในน้ำเกลือก่อนเอาไปทำพะโล้","หมูสะอาดขึ้น มันออกไปบางส่วน เนื้อตึงแต่ยังฉ่ำ เหมาะกับคนไม่ชอบมันมาก",["mkP0"],2,["เนื้อสัมผัส"]],
+ ["คั่วเครื่องเทศในกระทะก่อน แล้วทุบพอแตก ไม่ต้องละเอียด","ความร้อนดึงน้ำมันหอมระเหยของเครื่องเทศออกมา กลิ่นหอมขึ้น รสกลมกล่อมขึ้น",["mkP2"],2,["รส-กลิ่น"]],
+ ["ห่อเครื่องเทศด้วยผ้าขาวบางก่อนใส่หม้อ","เศษเครื่องเทศไม่หลุดลงไปปนตอนกิน",["mkP2"],1,["สีสัน-หน้าตา"]],
+ ["รวนหมูสามชั้นจนน้ำมันออกและหมูหดตัว แล้วค่อยใส่น้ำซอสลงไปผัดต่อ","หมูดูดน้ำซอสเข้าไปแทนที่น้ำมัน สีสวยและรสกลมกล่อม",["mkP2"],3,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["ปอกไข่แล้วเรียงผึ่งลมจนผิวแห้งก่อน ค่อยลงเคี่ยวในน้ำซอส","ถ้าไข่ยังชื้น น้ำซอสไม่ซึมเข้า ไข่ขาวยังขาวไม่น่ากิน ไข่ที่แห้งแล้วจะดูดซอสเข้าไป สีเข้มสวย",["mkP1"],3,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["เคี่ยวไข่ไฟอ่อน คนช้าๆ เบาๆ อย่าคนแรง","แม่เน้นในคลิป "+"(คลิปไม่ได้บอกเหตุผล)",["mkP1"],1,["สีสัน-หน้าตา"]]]},
+{id:"ky",cat:"tam",name:"ข้าวยำปักษ์ใต้",tips:[
+ ["เอาผักไปตากน้ำค้างหนึ่งคืน แล้วล้างตอนเช้าให้สะเด็ดน้ำ ก่อนทำข้าวยำ","ผักสดชื่น",["mkKy"],3,["เนื้อสัมผัส","วัตถุดิบ"]],
+ ["น้ำบูดูต้องเปรี้ยวนำ (ใช้น้ำมะขาม) แล้วตามด้วยหวานเค็ม","แม่บอกว่าถ้าไม่เปรี้ยวนำ กินกับผักแล้วไม่อร่อย",["mkKy"],2,["รส-กลิ่น"]],
+ ["เคี่ยวน้ำบูดูจนเหนียว ทดสอบโดยตักแล้วเทดู ถ้าไหลเป็นสายไม่ขาดแสดงว่าใช้ได้","น้ำบูดูที่เหนียวจะเกาะผักและข้าว ไม่ไหลไปกองก้นจาน",["mkKy"],3,["เนื้อสัมผัส"]],
+ ["ใส่ปลาเค็มลงไปเคี่ยวในน้ำบูดู","ปลาเค็มให้ความหอมและความมัน",["mkKy"],2,["รส-กลิ่น"]]]},
+{id:"hm",cat:"curry",name:"ห่อหมกปลา",tips:[
+ ["ไม่ใส่ไข่ในห่อหมกเลย","แม่ค้าบอกว่าไข่ทำให้ห่อหมกฟูแฉะ ไม่อร่อย",["jdang"],2,["เนื้อสัมผัส"]],
+ ["ใช้หัวกะทิที่คั้นสดจากมะพร้าวลูก แบบสูตรโบราณ","หัวกะทิเข้มข้น กินแล้วอร่อย และกะทิคั้นสดหอมเฉพาะตัวกว่า แม่ค้าบอกว่าถ้าไม่ใช้หัวกะทิจะมีส่วนผสมของน้ำมัน ทำให้ไม่อร่อยและเสียง่าย",["jdang"],1,["รส-กลิ่น","วัตถุดิบ"]],
+ ["ล้างปลาและผ่าท้องเอาไส้ออกให้เรียบร้อยก่อน แล้วค่อยหั่นทีหลัง อย่าหั่นแล้วเอาไปล้าง","แม่ค้าบอกว่าถ้าหั่นแล้วล้าง น้ำจะเข้าไปผสมในเนื้อปลา ทำให้รสชาติเสีย",["jdang"],2,["รส-กลิ่น","วัตถุดิบ"]]]},
+{id:"mcut",cat:"raw",name:"หั่นหมูชิ้นสวยเท่ากัน",tips:[
+ ["ต้มหมูทั้งชิ้นในน้ำร้อนให้สุกราว 30% พอให้เนื้อตึง แล้วค่อยหั่น","หั่นง่าย ได้ชิ้นสวยเท่ากันทุกชิ้น สีสวย และลดกลิ่นคาวเลือดหมู",["ownMu"],2,["สีสัน-หน้าตา","รส-กลิ่น","รสคงที่"]],
+ ["หั่นเสร็จต้องนำไปปรุงต่อให้สุกทันที อย่าต้ม 30% แล้วเก็บไว้ทำทีหลัง","USDA เตือนว่าห้ามทำหมูสุกบางส่วนแล้วแช่เย็นไว้ปรุงต่อทีหลัง เพราะเชื้อที่มีอยู่ยังไม่ถูกทำลาย",["usdaPk"],1,["เก็บรักษา-ปลอดภัย","คนทำร้าน"]]]},
+{id:"pdc",cat:"raw",name:"ปลาดุกไม่คาว",tips:[
+ ["ผ่าท้องเอาไส้ออก หั่นเป็นชิ้นหรือทั้งตัวก็ได้ แล้วลวกน้ำร้อนจนผิวเป็นฝ้าสีขาว จากนั้นล้างน้ำเอาเมือกออก","เมือกที่ผิวหลุดออกง่าย ลดกลิ่นคาวก่อนเอาไปแกงหรือทำเมนูอื่น",["ownKd"],2,["รส-กลิ่น","วัตถุดิบ"]]]},
+{id:"kd",cat:"fry",name:"ไข่ดาว",tips:[
+ ["ต่อยไข่ใส่ถ้วยกี่ฟองก็ได้ แล้วเทผ่านกระชอนลงกระทะน้ำมันร้อนจัด ไข่ขาวจะไหลลงก่อน ไข่แดงค้างอยู่ในกระชอน","แยกไข่ขาวได้ทีละหลายฟองในครั้งเดียว ไข่ขาวได้ทอดจนกรอบก่อนโดยไม่ต้องรอไข่แดง",["ownKd"],3,["เนื้อสัมผัส","คนทำร้าน"]],
+ ["รอไข่ขาวขอบกรอบและสุก แล้วค่อยวางไข่แดงจากกระชอนลงตรงกลาง ไม่ต้องกลับด้าน","ไข่แดงลงทีหลังจึงโดนความร้อนน้อยกว่า ได้ไข่ขาวกรอบแต่ไข่แดงยังเยิ้ม",["ownKd"],2,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["ตักน้ำมันราดรอบขอบไข่ พอไข่แดงเริ่มเป็นยางมะตูมและไข่ขาวกรอบแล้ว ตักขึ้นทันที","ไข่แดงสุกจากน้ำมันร้อนที่ราดโดยไม่ต้องกลับ ไม่แตก",["ownKd"],1,["เนื้อสัมผัส"]],
+ ["ไข่แดงยางมะตูมยังไม่สุกเต็มที่ ถ้าผู้กินเป็นหญิงตั้งครรภ์ เด็กเล็ก หรือผู้สูงอายุ ให้ทอดต่อจนไข่แดงแข็ง","FDA แนะนำให้ปรุงไข่จนไข่แดงและไข่ขาวแข็ง เพราะไข่ที่ดูปกติอาจมีเชื้อซัลโมเนลลา และมีคำแนะนำเฉพาะสำหรับหญิงตั้งครรภ์",["fdaEgg","fdaMom"],1,["เก็บรักษา-ปลอดภัย","คนทำร้าน"]]]},
+{id:"hk",cat:"curry",name:"แกงหอยขม (หอยจุ๊บ)",tips:[
+ ["แช่หอยในน้ำจืด 1–2 คืนก่อนสับก้น","หอยจะคายเศษดินออกมาเอง",["ownKj"],2,["รส-กลิ่น","วัตถุดิบ"]],
+ ["สับก้นหอยเสร็จ ใส่ตะแกรงหรือตะกร้า แล้ว \"กัก\" คือหมุนวนให้หอยชนกัน","เศษก้นหอยที่สับไว้จะหลุดออกไป ไม่ต้องเก็บทีละตัว",["ownKj"],3,["เวลา","คนทำร้าน"]],
+ ["ลวกหอยด้วยน้ำร้อน 1 ครั้งก่อนแกง แกะตาพัด (ฝาปิดหอย) ที่หลุดออก แล้วเทน้ำลวกทิ้ง","น้ำดินน้ำโคลนออกมากับน้ำลวก หอยสะอาด แกงไม่มีกลิ่น และจากประสบการณ์ของเจ้าของสูตร แกงไม่บูดง่าย (ยังไม่พบงานวิจัยยืนยัน)",["ownKj"],2,["รส-กลิ่น","เก็บรักษา-ปลอดภัย"]],
+ ["แกงกับฟักทอง หลังเอาตาพัดและก้นหอยออกแล้ว","ข้อดีสำคัญของวิธีนี้ เมื่อหอยเปิดทั้งสองด้าน ฟักทองที่สุกนิ่มจะเข้าไปอยู่ในตัวหอย จุ๊บออกมาได้รสฟักทองปนมาด้วย แกงหอยทั่วไปที่ใส่ฟักทองเหมือนกันไม่ได้รสนี้",["ownKj"],3,["รส-กลิ่น","กำไร-การขาย"]],
+ ["แกงหอยให้สุกทั่วถึง ไม่กินหอยดิบหรือสุกๆ ดิบๆ","กรมควบคุมโรคเตือนให้งดอาหารสุกๆ ดิบๆ เพื่อป้องกันโรคพยาธิปอดหนู ซึ่งทำให้เยื่อหุ้มสมองอักเสบ พบได้ทุกภาคของไทย",["ddcHoy"],1,["เก็บรักษา-ปลอดภัย","คนทำร้าน"]]]},
+{id:"kjb",cat:"noodle",name:"ก๋วยจั๊บ (ไข่พะโล้)",tips:[
+ ["ใช้ไข่เป็ดแทนไข่ไก่","เป็นไข่ที่สูตรนี้ใช้ทำไข่พะโล้สำหรับก๋วยจั๊บ",["ownKj"],1,["วัตถุดิบ"]],
+ ["เอาไข่ทั้งเปลือกไปผึ่งแดดให้แห้ง 1 วันก่อนต้ม","ปอกง่ายขึ้น เจ้าของสูตรอธิบายว่าตากแดดแล้วในไข่มีฟองอากาศมากขึ้น",["ownKj"],2,["เวลา","คนทำร้าน"]],
+ ["ต้มไข่ใส่เกลือลงในน้ำนิดหน่อย","ช่วยให้ปอกเปลือกได้ง่ายขึ้น ใช้คู่กับการผึ่งแดด",["ownKj"],1,["เวลา","คนทำร้าน"]],
+ ["ปอกเสร็จแล้ว ผึ่งลมให้ผิวไข่แห้งสนิทก่อนลงผัด","ผิวแห้งแล้วค่อยผัดกับซอส เป็นขั้นตอนก่อนทำสีในสูตรนี้",["ownKj"],1,["สีสัน-หน้าตา"]],
+ ["เคี่ยวซอสซีอิ๊วดำ น้ำตาลปีบ เกลือนิดหน่อย ให้ละลายเข้ากัน แล้วใส่ไข่ลงผัดจนสีน้ำตาลเข้ม ค่อยเติมน้ำ","ผัดในซอสก่อนเติมน้ำ ไข่จะติดสีสวยทั่วทั้งฟอง",["ownKj"],2,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["เติมน้ำแล้วต้มไฟอ่อนๆ ต่ออีกหนึ่งคืน","ไข่สีสวย ไข่ขาวเนื้อหนึบ ไข่แดงสีทอง รสเค็มหวาน · ตลอดคืนน้ำต้องร้อนไม่ต่ำกว่า 60°C ตามเกณฑ์การเก็บอาหารร้อนของสหรัฐฯ",["ownKj","usdaH"],3,["เนื้อสัมผัส","สีสัน-หน้าตา","เก็บรักษา-ปลอดภัย"]]]},
+{id:"ppk",cat:"fry",name:"ปลาเผาเกลือ",tips:[
+ ["ผสมเกลือกับแป้งมันก่อนทาตัวปลา ไม่ใช้เกลือเพียวๆ","เกลือติดผิวหนังปลาได้ดีขึ้น และช่วยรักษาความร้อน สูตรปลาเผาของ Eating Thai Food ก็ผสมแป้งกับน้ำเล็กน้อยลงในเกลือเช่นกัน",["ownPp","etfPp"],2,["เนื้อสัมผัส","คนทำร้าน"]],
+ ["ซื้อปลาแบบไม่ขอดเกล็ด","เกล็ดกันไม่ให้เกลือซึมเข้าเนื้อจนเค็มเกิน ถ้าขอดเกล็ดแล้วต้องใส่เกลือน้อยลง",["htkPp"],1,["วัตถุดิบ","รสคงที่"]],
+ ["ยัดตะไคร้ ใบมะกรูด ข่า ใบเตยในท้องปลา","เกลือเป็นเปลือกปิดความชื้นไว้ เนื้อฉ่ำแต่ไม่เค็มเกิน และได้กลิ่นสมุนไพรจากข้างใน",["rctPp","htkPp"],1,["รส-กลิ่น"]]]},
+{id:"pdy",cat:"fry",name:"ปลาดุกย่าง",tips:[
+ ["ทาแบะแซที่ผิวปลาดุกก่อนย่าง","ผิวตึง ไม่แตก และมีความแววน่ากิน เป็นเทคนิคที่ร้านปลาดุกย่างใช้",["ownPd"],2,["สีสัน-หน้าตา","เนื้อสัมผัส","กำไร-การขาย"]],
+ ["ต่อยอดเมนู: แล่ปลาดุกแกะก้างออก เสียบเหล็กย่างเตาถ่านแบบปลาไหลญี่ปุ่น ทาซอสระหว่างย่าง","ร้านที่ทำแบบนี้ขายปลาดุกย่างไร้ก้างจานละ 159 บาท ให้เลือกซอสโชยุหรือแจ่ว กินง่าย ไม่ต้องแกะก้าง",["stdDuk"],2,["กำไร-การขาย"]],
+ ["ต่อยอดเมนู: ดุกปิ้ง หั่นปลาดุกชิ้นพอดีเสียบไม้","กรอบกว่าแบบย่างทั้งตัว ขายเป็นไม้ได้ (ร้านที่ทำขายไม้ละ 29 บาท) กินง่ายเป็นกับแกล้ม",["stdDuk"],1,["กำไร-การขาย","เนื้อสัมผัส"]]]},
+{id:"lct",cat:"snack",name:"ลูกชิ้นทอด",tips:[
+ ["น้ำจิ้มคือจุดขายหลัก ทำเองทุกครั้ง ใส่เครื่องเต็มที่","ร้านลูกชิ้นหมูเสียบไม้ที่ขายได้วันละ 2,000–3,000 ไม้ เล่าว่ายอดขึ้นหลังปรับสูตรน้ำจิ้ม ลูกค้าสายเผ็ดกลับมาซ้ำ ใช้พริกแห้งวันละ 4–5 กิโล",["mgrLc"],2,["กำไร-การขาย","รส-กลิ่น"]],
+ ["ขายน้ำจิ้มแยกเป็นกระปุก","ร้านเดียวกันขายน้ำจิ้มอย่างเดียวกระปุกละ 50 บาท เป็นรายได้เสริมจากของที่ทำอยู่แล้ว",["mgrLc"],2,["กำไร-การขาย"]],
+ ["ทำน้ำจิ้ม 2 สูตร เช่น เผ็ดกับไม่เผ็ด","แฟรนไชส์ลูกชิ้นทอดที่ขยายสาขาทั่วประเทศมีน้ำจิ้ม 2 สูตร ส่วนรีวิวร้านที่มีสูตรเดียวแบบเผ็ด บอกว่าคนไม่กินเผ็ดอาจไม่ถูกใจ",["biLc","wnLcR"],1,["กำไร-การขาย"]],
+ ["ทอดพริกแห้งในน้ำมันแยกไว้ แล้วค่อยใส่ตอนน้ำจิ้มข้นได้ที่แล้ว","ได้ทั้งเผ็ดและกลิ่นหอมพริกทอดเป็นท็อปปิ้ง เป็นขั้นตอนในสูตรน้ำจิ้มลูกชิ้นของ Wongnai",["wnLcS"],1,["รส-กลิ่น","สีสัน-หน้าตา"]],
+ ["มีลูกชิ้นปลาระเบิดในร้าน","ทอดแล้วพองใหญ่ขึ้นกว่าเท่าตัวและกรอบกว่าลูกชิ้นปลาทั่วไป ดูคุ้มในสายตาลูกค้า",["wnLcB"],1,["วัตถุดิบ","กำไร-การขาย"]]]},
+{id:"ppt",cat:"snack",name:"ปอเปี๊ยะทอด",tips:[
+ ["ไส้ต้องแน่นด้วยหมู ผัก และเห็ด อย่าให้วุ้นเส้นเป็นตัวหลัก","Hot Thai Kitchen บอกว่าร้านส่วนใหญ่ใส่วุ้นเส้นเป็นหลัก รสชาติจึงสู้ไส้ที่เต็มไปด้วยหมู ผัก เห็ดไม่ได้",["htkPp"],2,["รส-กลิ่น","วัตถุดิบ"]],
+ ["ผัดไส้ให้แห้ง ถ้าใช้หมูสับ ผัดสุกแล้วเทน้ำมันและน้ำหมูที่ออกมาทิ้งก่อน","ความชื้นที่เหลือในไส้ทำให้ทอดแล้วไม่กรอบ ฝ่ายพัฒนาสูตรของร้านเอ้กโรลในอเมริกาก็ย้ำว่าน้ำมันกับน้ำหมูที่ค้างอยู่ทำให้แฉะ",["rsPp","ttPp"],1,["เนื้อสัมผัส"]],
+ ["พักไส้ให้เย็นก่อนห่อ ห้ามห่อตอนไส้ร้อน","ไอน้ำจากไส้ร้อนทำให้แผ่นชื้น ห่อยากและแตกตอนทอด",["htkPp","l8Pp"],1,["เนื้อสัมผัส"]],
+ ["แผ่นแช่แข็ง ย้ายลงช่องธรรมดาให้คลายก่อน แกะแยกแผ่นไว้ก่อนเริ่มห่อ แล้วคลุมผ้าชุบน้ำหมาดๆ","แผ่นที่แห้งระหว่างห่อคือสาเหตุหลักที่ห่อแล้วแตก และแผ่นที่ติดกันแกะยากถ้าไม่แยกไว้ก่อน",["l8Pp2","htkPp"],1,["คนทำร้าน","เวลา"]],
+ ["ปิดปลายแผ่นด้วยไข่ตีหรือน้ำแป้ง แตะบางๆ พอ ไม่ต้องชุ่ม","ปลายติดแน่น ไม่แตกตอนทอด คนทำขายบอกว่าทาน้อยช่วยไม่ให้อมน้ำมัน",["htkPp","l8Pp3"],1,["เนื้อสัมผัส"]],
+ ["ทอดในน้ำมันลึก 2–3 นิ้ว ที่ราว 175°C ประมาณ 5 นาทีจนเหลืองทอง","เป็นอุณหภูมิและเวลาในสูตรของ Hot Thai Kitchen",["htkPp"],1,["เนื้อสัมผัส","รสคงที่"]],
+ ["ห่อทีละมากแล้วแช่แข็งไว้ ทอดตามคิวลูกค้า ของทอดแล้วอย่าตั้งไว้เกิน 2 ชั่วโมง","ผู้อ่าน Hot Thai Kitchen บอกว่าทำล็อตใหญ่แช่แข็งได้ผลดี ส่วนของสุกที่ตั้งอุณหภูมิห้องเกิน 2 ชั่วโมงเสี่ยงเชื้อโต ตามเกณฑ์ USDA",["htkPp","usdaH"],1,["เวลา","เก็บรักษา-ปลอดภัย"]],
+ ["กล่องใส่ต้องมีรูระบาย อย่าปิดฝาสนิทตอนยังร้อน","ไอร้อนจะควบแน่นเป็นหยดน้ำในกล่อง ทำให้ของทอดนิ่มเร็ว",["ofmFr"],1,["แพ็ก-เดลิเวอรี"]]]},
+{id:"kqe",cat:"snack",name:"ขนมครกไข่นกกระทา (ไข่นกกระทาเตาหลุม)",tips:[
+ ["ผสมพริกแกงที่ตำเองลงในไข่นกกระทา ปรุงไม่ให้เผ็ดมาก แล้วทอดในหลุมขนมครก","แม่ค้าที่สระบุรีดัดแปลงจากทอดมันปลาเห็ดที่แม่เคยทำ เปลี่ยนไข่ไก่เป็นไข่นกกระทา ไม่เผ็ดเด็กกินได้ ขายได้ราว 12,000 ฟองใน 3 วัน",["mgrQe"],3,["รส-กลิ่น","กำไร-การขาย"]],
+ ["ให้ลูกค้าเลือกผักใส่ เช่น ชะอม หัวปลี ยอดมะพร้าว ข้าวโพด ฟักทอง หน่อไม้ เห็ดเข็มทอง","ร้านเดียวกันพบว่าวัยรุ่นชอบแบบชะอมกับหัวปลีมากกว่าแบบไส้กรอกหรือปูอัด",["mgrQe"],2,["กำไร-การขาย","วัตถุดิบ"]],
+ ["ผักที่ใช้เยอะ ปลูกเองหรือหาแหล่งประจำ","ร้านเดียวกันใช้ชะอมวันละอย่างน้อย 40 กิโล ราคาชะอมกระทบกำไรมาก ผักจากสวนหลังบ้านช่วยคุมต้นทุน",["mgrQe"],2,["ต้นทุน"]],
+ ["ซื้อไข่นกกระทาตรงจากฟาร์ม","แม่ค้าเล่าว่าซื้อจากตลาดกำไรบางมาก เปลี่ยนมาซื้อฟาร์มแล้วกำไรเพิ่ม",["mgrQe"],2,["ต้นทุน"]],
+ ["ขายราคาย่อมเยาเอาจำนวน ไม้ละ 5 ฟอง 10 บาท เสิร์ฟคู่ซอสปรุงรสหรือพริกไทย","แม่ค้าบอกว่าต้องขายเอาปริมาณถึงจะได้กำไร ลูกค้าส่วนใหญ่กินเล่นกับซอสปรุงรสหรือพริกไทย",["mgrQe"],1,["กำไร-การขาย"]],
+ ["ทอดให้ทั้งไข่ขาวและไข่แดงสุกแน่น และทอดทีละรอบตามคิว ไม่ตั้งรอนาน","FDA ให้ทำไข่จนไข่ขาวและไข่แดงแน่น และไม่ตั้งไข่สุกนอกตู้เย็นเกิน 2 ชั่วโมง ถ้าอากาศร้อนเกิน 32°C ไม่เกิน 1 ชั่วโมง",["fdaEgg2"],1,["เก็บรักษา-ปลอดภัย"]]]},
+{id:"ptg",cat:"snack",name:"ปาท่องโก๋",tips:[
+ ["ใช้แอมโมเนียสำหรับเบเกอรี่ (ผงฟูแอมโมเนีย) ในแป้ง","เชฟสอนอาหารไทยบอกว่าเป็นส่วนผสมหลักที่ทำให้ปาท่องโก๋กรอบโปร่งแบบที่ขายในไทย",["htkPtg"],2,["เนื้อสัมผัส","วัตถุดิบ"]],
+ ["ทอดชุดแรกเสร็จ หักดมข้างใน ถ้ายังมีกลิ่นแอมโมเนีย ชุดต่อไปให้ทอดนานขึ้น","เป็นวิธีเช็กความสุกที่เชฟสอนอาหารไทยแนะนำ กลิ่นต้องหายหมดก่อนขาย",["htkPtg"],2,["รส-กลิ่น","คนทำร้าน"]],
+ ["ก่อนประกบแป้งเป็นคู่ ใช้ไม้เสียบลูกชิ้นแตะน้ำแล้วแตะกลางแผ่น พอประกบแล้วดึงปลายเบาๆ ก่อนหย่อนลงน้ำมัน","น้ำช่วยให้แป้งสองชิ้นติดกันขณะทอด เป็นขั้นตอนจากหลักสูตรสอนอาชีพ · น้ำมันทอดราว 180–200 องศาเซลเซียส",["ksPtg"],1,["คนทำร้าน","สีสัน-หน้าตา"]],
+ ["ผสมแป้งข้าวโพดกับแป้งสาลี ราว 1 ต่อ 5","เป็นสัดส่วนที่เชฟสอนอาหารไทยใช้ในสูตรปาท่องโก๋กรอบโปร่ง",["htkPtg"],1,["เนื้อสัมผัส"]],
+ ["จุดขาย: ทำแบบดั้งเดิม ผิวพองเป็นฟองกรอบ ข้างในนุ่มเหนียวเป็นรูพรุน","นักเขียนอาหารไทยสังเกตว่าปาท่องโก๋สมัยนี้มักผิวเรียบ แข็งมากกว่ากรอบ ข้างในเป็นแป้ง แบบดั้งเดิมจึงกลายเป็นของหายาก",["ssPtg"],2,["กำไร-การขาย","เนื้อสัมผัส"]]]},
+{id:"kt2",cat:"snack",name:"กล้วยทอด",tips:[
+ ["แป้งสี่ชนิดอย่างละเท่ากัน (ข้าวเหนียว สาลี ข้าวเจ้า แป้งทอดกรอบ) ใส่งา มะพร้าวขูด กลอยซอย แล้วแช่น้ำแป้งในตู้เย็น 1 คืน","เป็นสูตรกล้วยทอดที่รายการนำมาสอน นวดแป้งให้เหนียวก่อน ค่อยเติมน้ำให้เป็นน้ำแป้งข้นแบบโยเกิร์ต",["kkKlt"],3,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["ผสมมะพร้าวกับแป้งข้าวเจ้าในแป้งชุบ","ร้านกล้วยทอดหน้าวัดที่ขายดีจนต้องแจกบัตรคิว เปิดเผยว่าความต่างของร้านอยู่ที่ส่วนผสมจากมะพร้าวและแป้งข้าวเจ้า",["ksWd"],2,["รส-กลิ่น","เนื้อสัมผัส"]],
+ ["ใช้เครื่องสลัดน้ำมันหลังทอด","ร้านกล้วยแขกที่ขายวันละร้อยหวีใช้เครื่องนี้เอาใจลูกค้ารักสุขภาพ เพราะคนไม่ชอบกล้วยทอดอมน้ำมันและกลิ่นหืน",["ksR5"],2,["กำไร-การขาย","เนื้อสัมผัส"]],
+ ["ทำแป้งให้มีเอกลักษณ์ของร้าน เช่น ผสมอัลมอนด์ หรือใช้สูตรกลอย","ร้านกล้วยทอดที่คนรีวิวใช้แป้งผสมอัลมอนด์ให้หอมมัน อีกร้านใช้แป้งสูตรกลอยจนทำแป้งสำเร็จรูปขายได้อีกทาง",["wnPhp","ltKlt"],2,["กำไร-การขาย","รส-กลิ่น"]],
+ ["ต่อยอดด้วยแป้งเดิม: เผือก มัน ฟักทอง กล้วยตาก สับปะรด ข้าวเม่าปั้นก้อน","ร้านกล้วยทอดที่ขายดีมีหลายอย่างในกระทะเดียว บางร้านขายถ้วยละ 35 บาท 3 ถ้วย 100 บาท",["nnKlt","ltKlt"],1,["กำไร-การขาย"]]]},
+{id:"tmp",cat:"snack",name:"ทอดมันปลา",tips:[
+ ["เนื้อปลาต้องตีจนเหนียว แบบดั้งเดิมฟาดกับเขียงด้วยไม้ราวครึ่งชั่วโมง ที่บ้านใช้เครื่องปั่น 2 นาทีกับไข่ขาวแทน","การตีคือสิ่งที่ทำให้ทอดมันเด้ง ส่วนไข่ขาวเป็นเคล็ดที่นักเขียนอาหารไทยใช้แทนการตีนาน",["omnTm"],2,["เนื้อสัมผัส","เวลา"]],
+ ["โขลกทีละขั้น: ปลาให้เหนียวก่อน ใส่พริกแกงโขลกต่อ แล้วใส่ไข่โขลกต่อ ค่อยปรุงรส ใบมะกรูด ถั่วฝักยาวใส่ท้ายสุด","เป็นลำดับในสูตรทอดมันปลากรายของพลพรรคนักปรุง",["pholTm"],1,["เนื้อสัมผัส"]],
+ ["ปั้นแล้วกดให้แบน หนาราวครึ่งเซนติเมตร ไม่ปั้นหนา","สูตรหลายที่ใช้ความหนาราวนี้ และคนทำบอกว่าไม่ต้องทำหนามาก",["wnTm","tidTm"],1,["เนื้อสัมผัส","เวลา"]]]},
+{id:"sat",cat:"snack",name:"หมูสะเต๊ะ",tips:[
+ ["ใช้สันนอกติดมัน หั่นบาง และผสมมันหมูราว 3 ขีดต่อหมู 1 กิโลกรัม","เป็นสัดส่วนในสูตรหมูสะเต๊ะที่แจกไว้ให้คนทำขายสร้างอาชีพ",["ksSat"],2,["วัตถุดิบ","เนื้อสัมผัส"]],
+ ["คั่วเม็ดยี่หร่ากับเม็ดผักชีก่อนป่น แล้วผสมกับหัวกะทิคั้นแห้ง ขมิ้น ผงกะหรี่ ตะไคร้โขลก ขยำกับหมู","เป็นน้ำหมักสูตรทำขายที่เผยแพร่ผ่านสื่อ ใช้หัวกะทิคั้นแห้ง ไม่ใช่กะทิทั่วไป",["ksSat"],2,["รส-กลิ่น","สีสัน-หน้าตา"]],
+ ["เติมนมลงในน้ำหมัก","สูตรหมูสะเต๊ะทำขายบอกว่านมช่วยให้หอมมัน และหมูนุ่มชุ่มฉ่ำขึ้น",["wnSat"],1,["เนื้อสัมผัส"]],
+ ["แช่ไม้เสียบน้ำราว 30 นาทีก่อนเสียบ และทากะทิระหว่างย่าง","ไม้ชุ่มน้ำไม่ไหม้ง่าย ส่วนสูตรไก่สะเต๊ะบางสูตรเตรียมกะทิกับเนยสดไว้ทาตอนย่างโดยเฉพาะ",["wnBsat","wnCsat"],1,["คนทำร้าน","รส-กลิ่น"]]]},
+{id:"skis",cat:"snack",name:"ไส้กรอกอีสาน",tips:[
+ ["แบบเปรี้ยว ใส่ข้าวสวยผสมกับหมู มัน และหนังหมู หมักราว 2–3 วัน เก็บได้ราว 1 สัปดาห์","เป็นข้อมูลจากฐานข้อมูลอาหารหมักของไทย ผลคือเนื้อสีน้ำตาลแดง รสเปรี้ยวเค็มนิดๆ",["jircas"],1,["รส-กลิ่น","เก็บรักษา-ปลอดภัย"]],
+ ["ไส้กรอกเปรี้ยวทำจากหมูดิบหมัก ต้องย่างหรือทอดให้ใจกลางถึง 71 องศาเซลเซียส","เกณฑ์ของกระทรวงเกษตรสหรัฐฯ กำหนดหมูบดไว้ที่ 71°C ความเปรี้ยวไม่ได้แปลว่าสุก",["usdaG"],1,["เก็บรักษา-ปลอดภัย","คนทำร้าน"]],
+ ["เสิร์ฟคู่พริกขี้หนู กะหล่ำปลีดิบ และขิงซอย","เป็นวิธีกินแบบดั้งเดิมของไส้กรอกอีสาน เพิ่มมูลค่าให้ไม้หรือถุงที่ขาย",["wikiSk"],1,["กำไร-การขาย"]],
+ ["มีแบบไม่เปรี้ยวไว้ด้วย เช่น ไส้กรอกวุ้นเส้น","กลุ่มวิสาหกิจที่ทำไส้กรอกขายจนปลดหนี้ได้ ขายทั้งแบบเปรี้ยวนิดๆ และแบบวุ้นเส้นไม่เปรี้ยว ได้ลูกค้าทั้งสองกลุ่ม",["dnSk"],1,["กำไร-การขาย"]]]},
+{id:"ct",cat:"drink",name:"ชาไทย",tips:[
+ ["ชงเป็นหัวชาเข้ม ไม่ใช่ความเข้มพร้อมดื่ม เช่น ผงชา 20 กรัม ต่อน้ำร้อน 200 มล. แช่ 5–10 นาที ได้หัวชาราว 120 มล. ต่อแก้ว 16 ออนซ์","เป็นสัดส่วนที่ผู้ผลิตชาไทยแนะนำ น้ำแข็งและนมจะเจือจางตามมา ถ้าชงอ่อนแต่แรกแก้วสุดท้ายจะจืด",["charn","kitchp"],1,["รสคงที่","รส-กลิ่น"]],
+ ["เทน้ำเดือดผ่านถุงชาสลับไปมา 4–5 รอบ แล้วแช่ถุงชาต่ออีกราว 5 นาที","เป็นวิธีชงแบบร้านชาไทยที่คนทำขายใช้กัน",["wnTea2"],1,["รส-กลิ่น"]],
+ ["ใส่น้ำตาลและนมข้นหวานตอนชายังร้อน คนให้ละลายหมดก่อนเทลงน้ำแข็ง","นมข้นหวานละลายยากในของเย็น ถ้าใส่ตอนเย็นจะจับก้นแก้ว รสไม่เท่ากันทั้งแก้ว",["wsTea","hitTea"],1,["รสคงที่"]],
+ ["น้ำแข็งเต็มแก้ว ให้ชาร้อนกับน้ำแข็งหนักพอๆ กัน (1:1 ตามน้ำหนัก)","คุมการเจือจางให้เท่ากันทุกแก้ว อึกสุดท้ายยังเข้ม",["kitchp"],2,["รสคงที่","คนทำร้าน"]],
+ ["เทชาลงน้ำแข็งแล้วค่อยราดนมข้นจืดทับหน้า 2–3 ช้อนโต๊ะ","ได้ชั้นสีส้มกับขาวสวยแบบร้าน และหอมมันตั้งแต่คำแรก",["htkTea","wnTea3"],1,["สีสัน-หน้าตา","กำไร-การขาย"]],
+ ["ผสมนมข้นหวานกับนมข้นจืด 2:1 เตรียมไว้ล่วงหน้า แช่ตู้เย็น","ตักครั้งเดียวได้นมครบ ชงเร็วขึ้น ใช้ชงเมนูอื่นได้ด้วย",["wnTea1"],1,["เวลา","คนทำร้าน"]],
+ ["ชงเสร็จแช่ตู้เย็นข้ามคืนก่อนใช้","คนทำบอกว่ายิ่งหอม อีกสูตรบรรจุขวดปิดสนิทเก็บในตู้เย็นได้ 3–5 วัน",["wnTea1","wnTea2"],2,["รส-กลิ่น","เก็บรักษา-ปลอดภัย"]],
+ ["ต่อยอดเมนู: ผสมนมข้นหวานกับนมข้นจืด แช่ช่องแข็ง 20 นาทีจนเริ่มเป็นเกล็ด แล้วทำเป็นฟองนมท็อปหน้า","ได้ชาไทยท็อปครีมสไตล์คาเฟ่ เพิ่มราคาต่อแก้วได้",["ohcTea"],2,["กำไร-การขาย","สีสัน-หน้าตา"]]]},
+{id:"rt",cat:"sweet",name:"โรตี",tips:[
+ ["นวดแป้งด้วยน้ำปูนใสแทนน้ำเปล่า","เป็นส่วนผสมในสูตรโรตีกรอบที่รายการนำมาสอน ใช้คู่กับไข่ น้ำตาล และน้ำมันพืช",["kkRoti"],2,["เนื้อสัมผัส","วัตถุดิบ"]],
+ ["ทำแป้งสองชั้น: ชั้นนอกนวดไข่ น้ำตาล น้ำปูนใส น้ำมัน ส่วนชั้นในนวดแป้งกับเนยสด แล้วห่อเข้าด้วยกัน","เป็นวิธีของสูตรโรตีกรอบเนยนมที่รายการสอน",["kkRoti"],3,["รส-กลิ่น","เนื้อสัมผัส"]],
+ ["พักแป้งสองรอบ: นวดเสร็จพักราว 4 ชั่วโมง ปั้นก้อนแล้วพักต่ออีก 2 ชั่วโมงให้เซ็ตตัว","ร้านโรตีมะตะบะที่ออกรายการบอกว่าสูตรลับอยู่ที่แป้ง ต้องเริ่มทำตั้งแต่ตี 5 จึงได้แป้งเหนียวนุ่ม กรอบนอกนุ่มใน",["kkMtb"],3,["เนื้อสัมผัส","คนทำร้าน"]],
+ ["คลุกก้อนแป้งให้ชุ่มน้ำมันหรือเนยละลาย เรียงชิดกันในถาด ปิดไว้ข้ามคืน","ร้านโรตีชื่อดังในอังกฤษบอกว่าการพักทำให้แป้งอุ้มน้ำดีขึ้น เนื้อดีขึ้น และตีแผ่นให้บางได้ง่าย",["rotiKing"],2,["เนื้อสัมผัส","เวลา"]],
+ ["ก่อนตีแป้ง ทาน้ำมันทั้งโต๊ะ ถาด และมือให้ทั่ว","แป้งที่ตีจนบางมากจะติดทันทีถ้ามีจุดไหนไม่มีน้ำมัน",["rotiKing"],1,["คนทำร้าน"]],
+ ["เทนมสดลงแป้งทีละนิด ไม่เททีเดียว","เททีเดียวแป้งจะแฉะ ค่อยๆ เติมจนแป้งเนียนไม่ติดมือ",["cpRoti"],1,["เนื้อสัมผัส"]],
+ ["เลือกแนวให้ชัด: โรตีสูตรมาเลย์เน้นนุ่ม ชั้นหนา กินกับแกง ส่วนคนไทยส่วนใหญ่คุ้นกับโรตีกรอบ","เจ้าของร้านโรตีสูตรมาเลเซียเล่าว่าต้นตำรับไม่นิยมกรอบ ความนุ่มจึงเป็นจุดขายที่ต่างจากร้านอื่น",["trYusuf"],2,["กำไร-การขาย","เนื้อสัมผัส"]],
+ ["โรตีด่วนไม่ต้องนวด: ทาไข่บนแผ่นแป้งเวียดนาม รอให้นิ่ม พับเป็นสี่เหลี่ยม แล้วทอดกับเนยจนกรอบสองด้าน","เป็นเคล็ดลับที่รายการเผยแพร่ ทำได้ในไม่กี่นาทีโดยไม่ต้องทำแป้งเอง",["kkRotiH"],2,["เวลา","ต้นทุน"]]]},
+{id:"kkm",cat:"rice",name:"ข้าวขาหมู",tips:[
+ ["เลือกขาหลัง และเน้นความสดเป็นอันดับแรก","ทายาทร้านขาหมูเก่าแก่เล่าว่าขาหลังให้เนื้อเยอะกว่า และตุ๋นหม้อใหญ่ทีละหลายสิบขา ขาเดียวไม่สดก็ทำเสียทั้งหม้อ",["tsBkk"],3,["วัตถุดิบ","คนทำร้าน"]],
+ ["ลนหนังขาหมูบนไฟถ่านก่อนตุ๋น (ที่บ้านใช้หัวพ่นไฟเผาขนที่เหลือแทนได้)","ร้านขาหมูเก่าแก่ลนหนังเพื่อเพิ่มกลิ่นหอม ส่วนเชฟสอนอาหารไทยใช้หัวพ่นไฟเผาขนที่เหลือ",["tsBkk","htkKkm"],3,["รส-กลิ่น"]],
+ ["วิธี A: ลวกขาหมูในน้ำเกลือก่อน พร้อมเลาะมันที่ไม่สวยออก","เป็นวิธีของร้านเก่าแก่ที่ตุ๋นหม้อใหญ่ · เลือกวิธีที่ถนัด",["tsBkk"],1,["รส-กลิ่น","คนทำร้าน"]],
+ ["วิธี B: ไม่ต้องลวก ล้างและซับให้แห้ง ต้มขาหมูเปล่าก่อน 45 นาที ช้อนฟองออก แล้วค่อยใส่เครื่องเทศ","เชฟสอนอาหารไทยบอกว่าไม่ต้องลวก และใส่เครื่องเทศหลังช้อนฟองเสร็จ · เลือกวิธีที่ถนัด",["htkKkm"],2,["เวลา","รส-กลิ่น"]],
+ ["ผัดสามเกลอกับน้ำตาลปีบ เคี่ยวจนเป็นคาราเมลสีน้ำตาลเข้ม แล้วค่อยใส่หมูลงคลุกก่อนเติมน้ำ","ได้สีและกลิ่นหวานหอมจากน้ำตาลเคี่ยว ไม่ต้องพึ่งซีอิ๊วดำอย่างเดียว สูตรบ้านหลายสูตรใช้ขั้นนี้",["wnPalo"],1,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["ใช้น้ำตาลโตนดเคี่ยว และเคี่ยวไฟกลางเท่านั้น","เจ้าของสูตรที่คนอ่านกว่าแสนครั้งบอกว่าน้ำตาลโตนดให้หวานละมุน เป็นหัวใจของสูตร",["wnKkm"],2,["รส-กลิ่น","วัตถุดิบ"]],
+ ["ปรุงน้ำพะโล้ให้ไม่เค็มจัด ไม่หวานนำ แล้วเคี่ยวไฟอ่อนนานจนเปื่อย","ทายาทร้านเก่าแก่บอกว่ารสอร่อยมาจากตัววัตถุดิบเอง หม้อใหญ่ได้คอลลาเจนและความอูมามิออกมาเต็มที่",["tsBkk"],2,["รส-กลิ่น","เนื้อสัมผัส"]],
+ ["ตุ๋นสองรอบ: ตุ๋นขาหมู 3 ชั่วโมง ผึ่งให้เย็น แช่ตู้เย็น 10 ชั่วโมง แล้วตุ๋นต่ออีก 2 ชั่วโมงในน้ำสต็อกกระดูกขาหมูที่ตุ๋นไว้ 10 ชั่วโมง","เป็นขั้นตอนของสูตรข้าวขาหมูคุโรบุตะที่รายการนำมาสอน ใช้เวลามาก เหมาะกับร้านที่ขายขาหมูระดับพรีเมียม",["kkKuro"],3,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["ทำล่วงหน้าหนึ่งวัน: เคี่ยวตอนบ่ายถึงค่ำ ขายวันรุ่งขึ้น ถ้าเก็บข้ามคืนให้แบ่งใส่ภาชนะเข้าตู้เย็นภายใน 2 ชั่วโมง แล้วอุ่นให้เดือดก่อนขาย","ร้านขาหมูเก่าแก่ทำล่วงหน้าหนึ่งวัน เช้าแค่อุ่นก็เปิดร้านได้ ส่วนเกณฑ์ความปลอดภัยของสหรัฐฯ ไม่ให้ตั้งอาหารสุกนอกตู้เย็นเกิน 2 ชั่วโมง",["tsBkk","usdaT"],2,["เวลา","เก็บรักษา-ปลอดภัย","คนทำร้าน"]],
+ ["ไข่พะโล้ให้ต้มในน้ำพะโล้นานขึ้น ส่วนผักกาดดองใส่ลงหม้อช่วง 20 นาทีสุดท้าย","ไข่ได้สีเข้มสวยแบบร้านเก่าแก่ ส่วนจังหวะใส่ผักกาดดองตอนท้ายมาจากสูตรเชฟสอนอาหารไทย",["tsBkk","htkKkm"],1,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["พริกน้ำส้ม: ปั่นพริกชี้ฟ้า กระเทียม น้ำตาลนิด เกลือหยิบ กับน้ำส้มสายชู ให้เปรี้ยวนำชัด","ร้านเก่าแก่ตั้งใจทำให้เปรี้ยวแรงเพื่อตัดความเลี่ยนของขาหมู",["htkKkm","tsBkk"],1,["รส-กลิ่น","กำไร-การขาย"]],
+ ["ผักกาดดองที่ซื้อมา ล้างก่อนแล้วปรุงรสเบาๆ ให้เข้ากับขาหมูของร้าน","ร้านเก่าแก่ไม่ใช้ผักดองตามที่ซื้อมาตรงๆ แต่ปรับรสให้เข้ากันก่อน",["tsBkk"],2,["รสคงที่","รส-กลิ่น"]]]},
+{id:"mk",cat:"fry",name:"หมูกรอบ",tips:[
+ ["เลือกสามชั้นที่มองเห็นเป็น 5 ชั้น (หนัง มัน เนื้อ มัน เนื้อ) ส่วนใกล้ซี่โครง","เชฟร้านอาหารจีนในคู่มือมิชลินคัดส่วนนี้ ได้หนังกรอบ มันเยิ้ม เนื้อนุ่มในชิ้นเดียว ส่วนร้านก๋วยจั๊บที่ติดมิชลินอีกร้านเลือกชิ้นที่มันน้อยที่สุด",["michMk","shopeeMk"],1,["วัตถุดิบ"]],
+ ["ต้มหมูกับรากผักชี กระเทียม พริกไทยขาว เกลือ ราว 20 นาที แล้วคว่ำด้านหนังแช่น้ำส้มสายชูผสมเกลืออีก 20 นาที ถูหนังจนใส","หนังสะอาด ไม่มีกลิ่น และพร้อมพองตอนโดนความร้อน เป็นขั้นตอนในสูตรที่รายการนำมาสอน",["kkMk"],2,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["จิ้มหนังให้พรุนตอนหมูเพิ่งต้มเสร็จยังร้อน","ตอนร้อนหนังนิ่ม จิ้มง่าย พอเย็นแล้วจะแข็งจิ้มยาก",["cpMk"],1,["เวลา","คนทำร้าน"]],
+ ["ทาหนังด้วยน้ำส้มสายชู แทนการโรยเบกกิ้งโซดา","คนทำอาหารที่ลองเทียบทั้งสองแบบบอกว่าน้ำส้มสายชูได้หนังกรอบกว่า และช่วยลดกลิ่นหนังด้วย",["yanMk","cjMk"],2,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["หมักเนื้อด้วยเกลือและเครื่องเทศ ไม่ใส่ซีอิ๊ว","เชฟร้านอาหารจีนในคู่มือมิชลินบอกว่าไม่ใส่ซอสถั่วเหลือง เพื่อให้หมูแห้ง ถ้าอยากเค็มให้เติมเกลือแทน",["michMk"],2,["เนื้อสัมผัส"]],
+ ["ทำหนังให้แห้ง วิธี A: วางหนังขึ้น ไม่ปิด แช่ตู้เย็นข้ามคืน","สะดวกที่สุด ใช้กันทั้งสูตรไทยและจีน หนังแห้งจะพองกรอบกว่าหนังชื้น · เลือกวิธีที่ถนัด",["kkMk","yanMk"],1,["เนื้อสัมผัส"]],
+ ["ทำหนังให้แห้ง วิธี B: เป่าด้วยพัดลมราว 12 ชั่วโมง","เชฟร้านอาหารจีนในคู่มือมิชลินบอกว่าตู้เย็นทำให้แห้งได้ไม่เท่าพัดลม (ร้านเขามีห้องเฉพาะ ถ้าทำที่บ้านอากาศร้อน ระวังตั้งทิ้งนอกตู้เย็นนาน) · เลือกวิธีที่ถนัด",["michMk","usdaT"],2,["เนื้อสัมผัส","เก็บรักษา-ปลอดภัย"]],
+ ["อบสองรอบก่อนทอด: 150°C ราว 4 ชั่วโมง พักให้เย็น แล้วอบต่อ 180°C อีก 1 ชั่วโมง จากนั้นทอดด้านหนังให้ฟู","เป็นขั้นตอนจากสูตรที่รายการสอน หมูสุกทั่วถึงจากเตาอบ ตอนทอดจึงเน้นแค่ให้หนังฟูกรอบ",["kkMk"],2,["เนื้อสัมผัส","คนทำร้าน"]],
+ ["สายย่างไม่ทอด: ย่างแล้วเอาออกมาขูดหนัง ใส่กลับเข้าไป ทำซ้ำราว 5 รอบ และฟังเสียงหนังว่ากรอบพอหรือยัง","เป็นวิธีของเชฟหมูย่างกวางตุ้งในคู่มือมิชลิน ขูดส่วนที่เริ่มไหม้ออกทุกรอบ ได้หนังพองทั่วทั้งแผ่นโดยไม่ไหม้",["michMk"],3,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["ทอดด้วยน้ำมันหมู ไฟกลาง ดูสีหนังเป็นหลัก","ร้านก๋วยจั๊บที่ติดมิชลินบอกว่าไฟกลางทำให้หนังกรอบโดยไม่แข็งด้าน",["michMk"],1,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["ทอดเสร็จพักบนตะแกรง ไม่วางบนกระดาษซับน้ำมัน เก็บให้พ้นที่ชื้น ถ้าหนังเหียวให้อุ่นด้วยหม้ออบลมร้อนหรือทอดซ้ำไฟกลางสั้นๆ","ทั้งสูตรบ้านและร้านที่ติดมิชลินเน้นเรื่องหนีความชื้นหลังทอด เพราะความชื้นคือสิ่งที่ทำให้หนังหายกรอบ",["sanookMk","michMk"],1,["เก็บรักษา-ปลอดภัย","แพ็ก-เดลิเวอรี"]],
+ ["หมูกรอบชาชู (ม้วน): ทอดเสร็จพักให้เซ็ตตัวก่อนหั่น ถ้าพักข้ามคืนให้เก็บในตู้เย็น","ร้านที่ออกรายการพักหมู 1 คืน หั่นแล้วเป็นวงสวยไม่แตก ส่วนเกณฑ์ความปลอดภัยของสหรัฐฯ ไม่ให้ตั้งอาหารสุกนอกตู้เย็นเกิน 2 ชั่วโมง (อากาศเกิน 32°C ไม่เกิน 1 ชั่วโมง)",["kkCs","usdaT"],2,["สีสัน-หน้าตา","เก็บรักษา-ปลอดภัย","กำไร-การขาย"]]]},
+{id:"mp",cat:"fry",name:"หมูปิ้ง",tips:[
+ ["ผสมหมูสามส่วน: สะโพก สันนอก และมันเปลวหั่นชิ้น ให้มันเปลวเกือบ 1 ใน 3 ของน้ำหนักหมูทั้งหมด","เป็นสัดส่วนที่ร้านหมูปิ้งที่ออกรายการเปิดเผย มันทำให้ฉ่ำและหอมตอนโดนไฟ เนื้อสองส่วนให้ทั้งนุ่มและเคี้ยวมัน",["kkKs"],3,["วัตถุดิบ","เนื้อสัมผัส"]],
+ ["หั่นหมูขวางเส้น หนาราว 5 มิลลิเมตร และลอกพังผืดสีเงินออกก่อน","ได้ชิ้นนุ่มที่สุด ไม่หดตัวเป็นก้อนตอนโดนไฟ",["htkMp"],1,["เนื้อสัมผัส"]],
+ ["ใส่แป้งมันหรือแป้งข้าวโพดตอนท้าย หลังหมักเสร็จแล้ว","แป้งช่วยให้ซอสเกาะเนื้อ ผิวออกมาเงาแบบหมูปิ้งรถเข็น ร้านที่ออกรายการก็ใส่แป้งมันในน้ำหมักเช่นกัน",["htkMp","hitMp","kkKs"],2,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["เสียบ 4–5 ชิ้นต่อไม้ เรียงซ้อนแน่นแบบเกล็ดปลา แล้วแช่เย็นอย่างน้อย 1 ชั่วโมงก่อนปิ้ง","ไม้หมูจะคงทรง ไม่ย้วยพับตอนยกขึ้นเตา ดูอ้วนน่ากิน",["htkMp"],2,["สีสัน-หน้าตา","คนทำร้าน"]],
+ ["เบกกิ้งโซดานิดเดียวในน้ำหมัก","เบกกิ้งโซดาเปลี่ยนความเป็นกรดด่างที่ผิวเนื้อ เส้นใยจับตัวแน่นได้ยากขึ้น เนื้อจึงนุ่ม ใช้แค่นิดเดียวพอ",["tfMp"],2,["เนื้อสัมผัส"]],
+ ["วิธี A: หมักด้วยกะทิไม่ผสมน้ำตาล แบบดั้งเดิม","กะทิช่วยให้เนื้อนุ่มและหอมมัน ส่วนหมูปิ้งสำเร็จรูปส่วนใหญ่ใช้นมแทนและมักหวานเกิน กะทิจึงเป็นจุดต่างของร้าน · เลือกวิธีที่ถนัด",["htkMp","gbcMp"],1,["รส-กลิ่น","กำไร-การขาย"]],
+ ["วิธี B: หมูปิ้งนมสด ใส่นมสดในน้ำหมักคู่กับน้ำตาลมะพร้าว","เป็นแบบที่ร้านที่ออกรายการใช้ และเป็นสไตล์ที่รถเข็นส่วนใหญ่ขายอยู่ตอนนี้ คนคุ้นรส · เลือกวิธีที่ถนัด",["kkKs","stdMp"],1,["รส-กลิ่น"]],
+ ["ระหว่างปิ้ง พอผิวเริ่มไหม้นิดๆ ให้กลับด้านแล้วทากะทิ ทำสลับกัน ผสมน้ำตาลเล็กน้อยในกะทิทาก็ได้","กะทิกันหมูชิ้นบางแห้ง ทำให้ขอบที่ไหม้กรอบนุ่มลง ส่วนน้ำตาลช่วยให้สีสวยขึ้น",["msMp","bbqf"],1,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["แช่ไม้เสียบไม้ไผ่น้ำอย่างน้อย 1 ชั่วโมง และพับฟอยล์เป็นแถบรองใต้ปลายไม้ที่โผล่ออกมา","ไม้ไม่ไหม้ดำหรือหักคาเตา ของออกมาดูสะอาด จับกินได้ไม่เปื้อน",["htkMp"],1,["สีสัน-หน้าตา","คนทำร้าน"]],
+ ["ถ้าใช้หมูสับหรือหมูบดแบบสำเร็จรูป ต้องปิ้งให้ใจกลางถึง 71 องศาเซลเซียส สูงกว่าหมูชิ้น","เกณฑ์ความปลอดภัยของกระทรวงเกษตรสหรัฐฯ กำหนดหมูบดไว้ที่ 71°C ส่วนหมูชิ้นใช้ 63°C และพัก 3 นาที",["usdaG"],1,["เก็บรักษา-ปลอดภัย","คนทำร้าน"]],
+ ["ต่อยอดเมนู: หมูปิ้งหม่าล่า คลุกผงยี่หร่า พริกแดงป่น และพริกเสฉวนป่นก่อนหมัก","ร้านที่ออกรายการทำรสนี้เป็นจุดขาย ได้หมูปิ้งที่ต่างจากรถเข็นทั่วไป จากหมูชุดเดิม",["kkKs"],2,["กำไร-การขาย"]]]},
+{id:"kmy",cat:"fry",name:"คอหมูย่าง",tips:[
+ ["ย่างไฟอ่อน ใจเย็น ไม่ใช้ไฟแรง","ร้านส้มตำที่ออกรายการบอกว่าไฟอ่อนทำให้คอหมูนุ่ม หอม ไม่แข็ง ชิ้นหนายิ่งต้องไฟอ่อนและนานขึ้น ผิวจะได้ไม่ไหม้ก่อนข้างในสุก",["kkHai","nartKm"],1,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["ใส่เม็ดผักชีคั่วบดในน้ำหมัก แล้วหมักแช่เย็นข้ามคืน","ได้กลิ่นเครื่องเทศหอมลึกแบบร้าน และรสเข้าถึงเนื้อ ทั้งสูตรร้านที่ออกรายการและสูตรบ้านหลายสูตรหมักค้างคืน",["kkSp","wnKm"],1,["รส-กลิ่น"]],
+ ["บั้งเนื้อตามขวาง หรือใช้ส้อมจิ้มให้ทั่วก่อนหมัก","น้ำหมักซึมเข้าเนื้อเร็วขึ้น ไม่ค้างแค่ผิว",["kkVd","nartKm"],1,["รส-กลิ่น","เวลา"]],
+ ["วิธี A: สับหอมใหญ่ละเอียด คลุกหมักด้วย 30–60 นาที","เนื้อนุ่มขึ้น คงรสธรรมชาติของหมู และได้หวานอ่อนๆ จากหอมใหญ่ · เลือกวิธีที่ถนัด",["kkMq"],2,["เนื้อสัมผัส"]],
+ ["วิธี B: หมักด้วยน้ำสับปะรดสด","กรดช่วยให้เนื้อนุ่ม และทำให้ส่วนติดมันไม่เลี่ยน เหมาะกับหมูที่มีมันแทรกอย่างคอหมู · เลือกวิธีที่ถนัด",["kkMq"],2,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["ย่างบนกระทะไม่ต้องใส่น้ำมัน","มันในคอหมูจะละลายออกมาเองระหว่างย่าง",["wnKm"],1,["ต้นทุน"]],
+ ["ย่างเสร็จพักราว 5 นาที แล้วหั่นบางขวางเส้นเนื้อ ถ้าชิ้นบางให้เอียงมีด 45 องศา","หั่นขวางเส้นทำให้เส้นใยสั้น เคี้ยวนุ่มกว่า ส่วนการเอียงมีดทำให้ชิ้นบางยังได้หน้ากว้าง",["apk"],1,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["ผิวไหม้สวยไม่ได้แปลว่าข้างในสุก เช็กกลางชิ้นหนาสุดให้ได้ 63 องศาเซลเซียส แล้วพักอย่างน้อย 3 นาทีก่อนหั่น","เป็นเกณฑ์ความปลอดภัยของกระทรวงเกษตรสหรัฐฯ สำหรับเนื้อหมูชิ้น ซึ่งเตือนว่าของย่างผิวนอกสุกเร็ว ต้องวัดด้วยเทอร์โมมิเตอร์",["usdaG"],1,["เก็บรักษา-ปลอดภัย","คนทำร้าน"]],
+ ["ต่อยอดเมนู: เสิร์ฟคอหมูย่างบนกระทะร้อน ราดน้ำยำข้าวคั่ว (มะนาว น้ำปลา น้ำเชื่อม ข้าวคั่ว พริกป่น) โรยหอมแขก","เป็นเมนูของร้านที่ออกรายการ ได้จานใหม่ราคาสูงขึ้นจากหมูชุดเดิม",["kkVd"],2,["กำไร-การขาย"]]]},
+{id:"kt",cat:"noodle",name:"ก๋วยเตี๋ยว",tips:[
+ ["พอยอดขายนิ่งแล้ว ให้ร้านถั่วงอกเด็ดหางและล้างมาให้เลย","จ่ายต่อกิโลแพงขึ้น แต่ได้เวลาและแรงคืนมา ให้คิดต้นทุนรวมทั้งค่าแรงและเวลา ไม่ใช่ดูแค่ราคาต่อกิโล",["ownNd"],2,["ต้นทุน","เวลา","คนทำร้าน"]],
+ ["น้ำซุปใช้ขาตั้งหมูคู่โครงไก่ และใส่หัวไชเท้าให้เยอะ เคี่ยวอย่างน้อย 3 ชั่วโมง ช้อนฟองตลอด","ร้านเจ้าของสูตรบอกว่าหัวไชเท้ายิ่งใส่เยอะน้ำซุปยิ่งหวาน ส่วนการช้อนฟองทำให้น้ำซุปใส",["kkKte"],1,["รส-กลิ่น","ต้นทุน"]],
+ ["ลวกเส้นเสร็จลงชาม คลุกกับน้ำมันกระเทียมเจียวก่อน แล้วค่อยใส่เครื่องปรุงอื่น","เส้นไม่แห้งกระด้าง และได้กลิ่นกระเทียมเคลือบทุกเส้น",["kkMsr"],1,["เนื้อสัมผัส","รส-กลิ่น"]]]},
+{id:"lab",cat:"tam",name:"ลาบ",tips:[
+ ["ข้าวคั่วใช้ข้าวเหนียวดิบ คั่วไฟกลาง คนตลอด จนเหลืองทองเข้มเท่ากันทุกเม็ด จะคั่วใบมะกรูดไปด้วยก็ได้","เม็ดที่มีจุดดำคือไหม้แล้ว ให้ลดไฟทันที ส่วนใบมะกรูดเพิ่มกลิ่นแบบไทยชัดขึ้น แต่ไม่ใส่ก็ได้",["icKk"],1,["รส-กลิ่น"]],
+ ["โขลกข้าวคั่วด้วยครก ให้เม็ดหยาบละเอียดไม่เท่ากัน","เม็ดไม่เท่ากันทำให้ลาบมีสัมผัสกรุบเป็นจังหวะ เครื่องบดก็ใช้ได้แต่เม็ดจะกลมเท่ากันกว่า",["icKk"],1,["เนื้อสัมผัส"]],
+ ["คั่วข้าวคั่วทีละน้อย พอใช้ราว 1–2 สัปดาห์ เก็บโถปิดสนิท ถ้าจะเก็บนานให้เข้าตู้เย็น","กลิ่นหอมเริ่มจางหลังราวหนึ่งสัปดาห์ เก็บโถปิดได้ราว 2 สัปดาห์ เข้าตู้เย็นได้ราว 2 เดือน อากาศร้อนชื้นแบบบ้านเราแนะนำตู้เย็น",["plat","icKk","htkKk"],1,["เก็บรักษา-ปลอดภัย","รสคงที่","คนทำร้าน"]],
+ ["ใส่ข้าวคั่วตอนหมูหายร้อนจัดแล้ว ไม่ใส่ตอนเพิ่งยกจากเตา","ถ้าหมูยังร้อนจัด ข้าวคั่วจะโดนความร้อนจนนิ่ม เสียความกรุบไป",["nart"],2,["เนื้อสัมผัส"]],
+ ["น้ำลาบนองก้นจาน ให้เติมข้าวคั่วอีกหยิบ","ข้าวคั่วไม่ได้ให้แค่กลิ่น แต่ช่วยให้น้ำปรุงข้นขึ้นและเกาะเนื้อหมู",["splend"],1,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["บีบมะนาวนิดหน่อยคลุกหมูสับก่อนรวน","เป็นเคล็ดลับสูตรบ้านที่ใช้ดับกลิ่นคาวหมูตอนรวน แล้วค่อยปรุงเปรี้ยวจริงตอนท้าย",["wnLabHome"],2,["รส-กลิ่น"]],
+ ["ไข่เจียวลาบ: ตีไข่รวมกับหอมแดง ต้นหอม ผักชี พริกป่น ข้าวคั่ว มะนาว น้ำปลา แล้วเจียวให้เหลืองสองด้าน","ได้รสลาบในไข่เจียว เป็นเมนูใหม่จากของที่มีอยู่แล้วในร้าน",["kkKjl"],2,["กำไร-การขาย","ต้นทุน"]],
+ ["ต่อยอดเมนูขาย: ปั้นหมูลาบเป็นก้อนทอดหรืออบ หรือห่อเป็นเปาะเปี๊ยะลาบ","เพิ่มมูลค่าจากวัตถุดิบเดิม เป็นของทานเล่นหรือของฝากได้",["wnLab","wnLabFry"],1,["กำไร-การขาย"]]]},
+{id:"kmk",cat:"rice",name:"ข้าวมันไก่",tips:[
+ ["วิธี A: ก่อนต้มจริง จุ่มไก่ทั้งตัวลงน้ำเดือดแล้วยกขึ้น ทำ 3 ครั้ง จากนั้นค่อยต้มจนสุก","เป็นขั้นตอนในสูตรข้าวมันไก่ต้นตำรับสิงคโปร์ที่รายการนำมาสอน ช่วยให้น้ำร้อนเข้าถึงทั้งผิวและช่องท้องไก่ก่อนเริ่มต้มยาว · เลือกวิธีที่ถนัด",["kkSg"],2,["เนื้อสัมผัส"]],
+ ["วิธี B: ต้มไฟกลางจนเดือดจัดราว 15 นาที ยกขึ้นพัก 5 นาที แล้วต้มใหม่ ทำซ้ำอีก 3 รอบ ต้มเสร็จแช่น้ำเกลือสักครู่","สูตรร้านข้าวมันไก่ตอนไหหลำที่ออกรายการ ความร้อนค่อยๆ ซึมเข้าถึงข้างในแทนการต้มเดือดยาวรวดเดียว · เลือกวิธีที่ถนัด",["kkKt2"],2,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["ต้มเสร็จ ยกไก่ลงแช่น้ำผสมน้ำแข็งทันที ให้จมทั้งตัวราว 10–15 นาที","หยุดความร้อนไม่ให้เนื้อสุกเกินจนแห้ง หนังตึงเด้ง และเกิดชั้นเจลบางๆ ระหว่างหนังกับเนื้อ ซึ่งเป็นเอกลักษณ์ของข้าวมันไก่ไหหลำ",["kkSg","sbsKmk","gtKmk"],1,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["ก่อนยกลงแช่น้ำแข็ง เช็กให้สุกจริงด้วยเทอร์โมมิเตอร์ ส่วนหนาสุดของสะโพกต้องได้ 74 องศาเซลเซียส","น้ำแข็งหยุดความร้อนทันที ถ้าไก่ยังสุกไม่ถึงจะไม่มีโอกาสสุกต่อ เกณฑ์ความปลอดภัยของสหรัฐฯ กำหนดเนื้อสัตว์ปีกทุกส่วนไว้ที่ 74°C และแนะนำให้วัดด้วยเทอร์โมมิเตอร์เสมอ",["fsafe"],1,["เก็บรักษา-ปลอดภัย","คนทำร้าน"]],
+ ["ใช้ข้าวหอมมะลิเก่า หรือผสมข้าวเหนียวลงไปเล็กน้อย","ได้ข้าวมันหอม เม็ดเรียงตัวสวย ไม่แฉะ",["shopeeKmk"],1,["วัตถุดิบ","เนื้อสัมผัส"]],
+ ["เจียวมันไก่กับกระเทียมให้หอมก่อน แล้วหุงข้าวด้วยน้ำต้มไก่แทนน้ำเปล่า ใส่ใบเตยลงไปด้วย","รสไก่และกลิ่นมันไก่ซึมเข้าทุกเม็ด หลายคนมองว่าข้าวคือพระเอกตัวจริงของจานนี้ ไม่ใช่ไก่",["shopeeKmk","woks"],1,["รส-กลิ่น","ต้นทุน"]],
+ ["น้ำจิ้มเต้าเจี้ยว ปั่นกระเทียมดองพร้อมน้ำกระเทียมดองลงไปด้วย","ได้เปรี้ยวหวานนุ่มๆ จากกระเทียมดองเพิ่มอีกชั้น นอกจากน้ำส้มสายชู ทำให้น้ำจิ้มมีรสเฉพาะของร้าน",["kkNj"],2,["รส-กลิ่น","กำไร-การขาย"]]]},
+{id:"gc",cat:"curry",name:"แกงเขียวหวานไก่",tips:[
+ ["ใช้พริกเขียวทั้งหมดในเครื่องแกง และใส่พริกไทยสดด้วย","ได้ทั้งสีเขียว ความเผ็ดร้อน และกลิ่นพริกไทย",["mkGc"],2,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["เอาเลือดและน้ำในไก่ออกก่อน ส่วนตีนไก่และตับให้ลวกในน้ำเดือดใส่เกลือก่อนลงแกง","แม่บอกว่าเลือดในไก่ทำให้แกงบูด ตับที่ใส่สดจะทำให้น้ำแกงดำและขม ส่วนเกลือในน้ำลวกช่วยไม่ให้เนื้อจืด",["mkGc"],3,["เก็บรักษา-ปลอดภัย","รส-กลิ่น"]],
+ ["หั่นเนื้อไก่ตามขวาง","เนื้อไก่ไม่บาน หอม และเป็นชิ้นสวย",["mkGc"],2,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["ใส่หัวกะทิตอนน้ำแกงเดือดดีแล้ว","ถ้าน้ำไม่เดือด หัวกะทิจะจับเป็นก้อน น้ำแกงไม่สวย",["mkGc"],2,["สีสัน-หน้าตา"]],
+ ["ปั่นใบโหระพาสดลงไปในเครื่องแกงด้วย","น้ำแกงได้สีเขียวสวยและหอมขึ้น สูตรเครื่องแกงบางสูตรก็ใส่โหระพาสดลงในเครื่องแกงเช่นกัน",["tvG","cdG"],2,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["กินคู่ขนมจีนปริมาณมาก ใส่โหระพาให้พอ","ตำรายาพื้นบ้านไทยใช้โหระพาช่วยขับลม แก้ท้องอืดท้องเฟ้อ (เป็นความเชื่อแบบดั้งเดิม ไม่ใช่การรักษา)",["tvG","trHp","hdHp"],2,["กำไร-การขาย"]],
+ ["ใช้สะโพกไก่เลาะกระดูก หั่นพอคำ แทนอกไก่","สะโพกมีทั้งเนื้อ เอ็น หนัง และพังผืด กินแล้วได้สัมผัสครบ ไม่แห้งเหมือนอกไก่ที่มีแต่เนื้อ",["tvG","cdG"],2,["เนื้อสัมผัส","วัตถุดิบ"]],
+ ["วิธีเสริม: ลวกสะโพกไก่สั้นๆ ให้เนื้อตึงและน้ำในไก่ออกก่อน แล้วค่อยใส่แกง","ร้านที่ใช้วิธีนี้บอกว่าแกงเสียช้าลงและรสคงที่ขึ้น (เป็นประสบการณ์ของร้าน ยังไม่พบงานวิจัยยืนยัน)",["tvG"],2,["เก็บรักษา-ปลอดภัย","รสคงที่","คนทำร้าน"]]]},
+{id:"kp",cat:"stir",name:"กะเพรา",tips:[
+ ["เติมยี่หร่ากับลูกผักชีเล็กน้อย","เชฟเจ้าของร้านที่ติดมิชลินเผยว่าเป็นเครื่องเทศลับสองตัวที่ทำให้กะเพราเนื้อของร้านมีกลิ่นไม่เหมือนใคร",["michBaan"],3,["รส-กลิ่น"]],
+ ["ใช้กะเพราขาว ไม่ต้องเลือกกะเพราแดงเพราะคิดว่าฉุนกว่า","กะเพราแดงไม่ได้ฉุนกว่า แต่สีแดงจะตกใส่ผัดจนสีคล้ำ ดูไม่น่ากิน",["silpa"],2,["สีสัน-หน้าตา","วัตถุดิบ"]],
+ ["กะเพราย้อนยุคแบบกุ๊กจีน ปรุงด้วยซีอิ๊วดำหวาน (หรือเต้าเจี้ยวดำ) พริกชี้ฟ้าหั่นแฉลบ และโรยพริกไทยป่นก่อนเสิร์ฟ","ได้รสและสีแบบกะเพราร้านตามสั่งรุ่นแรก เป็นจุดขายสายคนคิดถึงรสเก่า",["mtcKp"],2,["รส-กลิ่น","กำไร-การขาย"]],
+ ["ใส่หนำเลี๊ยบผัดกับหมูสับ","ได้ความเค็มมันหอมนวลเฉพาะตัว ทำให้กะเพราธรรมดากลายเป็นเมนูที่ต่างจากร้านอื่น",["kkNl"],2,["รส-กลิ่น","กำไร-การขาย"]],
+ ["ใส่หมี่กรอบและกระเทียมเจียวพร้อมใบกะเพราตอนท้าย ผัดแค่ให้เข้ากันแล้วปิดไฟ","ได้เนื้อสัมผัสกรุบกรอบเพิ่ม ประหยัดกว่าเพิ่มเนื้อ และทำให้จานดูเต็ม",["kkMk"],1,["เนื้อสัมผัส","ต้นทุน"]]]},
+{id:"st",cat:"tam",name:"ส้มตำ",tips:[
+ ["ใช้มะละกอแขกดำ","เนื้อแน่น กรอบ ร้านส้มตำเจ้าดังเลือกพันธุ์นี้เป็นหลัก",["kkPai"],1,["วัตถุดิบ","เนื้อสัมผัส"]],
+ ["ใช้พริกขี้หนูสวน และมะนาวแป้นลูกใหญ่ทั้งลูก 1 ลูกต่อ 1 ครก","พริกสวนกลิ่นหอมกว่า ส่วนมะนาวคัดไซส์เท่ากันทำให้เปรี้ยวเท่ากันทุกครก",["kkPai"],2,["รส-กลิ่น","รสคงที่"]],
+ ["น้ำมะขามเปียกต้องต้มให้สุกก่อนใช้","ร้านเจ้าของสูตรทำเพื่อไม่ให้ลูกค้าเสาะท้อง",["kkPai"],1,["เก็บรักษา-ปลอดภัย"]],
+ ["ใส่ตะไคร้กับข่าลงในส้มตำปลาร้า","ได้กลิ่นหอม และช่วยกลบกลิ่นปลาร้าได้ดี (เคล็ดลับตำหนองคาย)",["kkNk"],2,["รส-กลิ่น"]],
+ ["เส้นมะละกอกรอบทน: แช่น้ำเย็นบีบมะนาว (1 ลูกต่อน้ำ 2–3 ลิตร) 5–10 นาที แล้วแช่น้ำปูนใส (½ ถ้วยต่อน้ำ 3 ลิตร) อีก 5 นาที สะเด็ดน้ำ","เส้นกรอบทนนานสำหรับร้านที่เตรียมเส้นไว้ล่วงหน้า · อย่าแช่นานเกิน เส้นจะอมน้ำ · ใช้กับตำผลไม้อย่างตำฝรั่งก็ได้",["kkPp"],1,["เนื้อสัมผัส","เก็บรักษา-ปลอดภัย","คนทำร้าน"]]]},
+{id:"offal",cat:"raw",name:"ไส้-กระเพาะหมูไม่มีกลิ่น",tips:[
+ ["ก่อนล้าง ผ่าไส้หรือกลับด้านกระเพาะ แล้วขูดพังผืดและไขมันด้านในออกให้หมด เหลือแต่เนื้อไส้จริง","พังผืดและไขมันด้านในคือต้นตอกลิ่น ล้างเท่าไหร่ก็ไม่หาย ถ้าไม่เอาออก ทำพะโล้ ก๋วยจั๊บ ต้มเลือดหมูก็ยังมีกลิ่น",["tv1","tv2"],2,["รส-กลิ่น","วัตถุดิบ"]],
+ ["วิธี A: ล้างน้ำส้มสายชู แล้วขยำกับแป้ง ล้างทิ้ง ทำซ้ำ 3 น้ำ","แป้งเป็นตัวดูดเมือกและคราบออกไปกับน้ำล้าง สูตรบ้านต่างประเทศก็ใช้เกลือกับแป้งข้าวโพดขัดกระเพาะหมูแบบเดียวกัน · เลือกวิธีที่ถนัด",["tv1","wtct"],1,["รส-กลิ่น","เนื้อสัมผัส"]],
+ ["วิธี B: ลวกแล้วขูด จากนั้นปั่นสับปะรดกับแอปเปิ้ลเขียวให้ละเอียด ขยำกับไส้และกระเพาะ หมัก 30–60 นาที แล้วล้าง","ผลที่เห็นในรายการคือไม่มีกลิ่น ไม่มีเมือก สะอาดมาก · เลือกวิธีที่ถนัด",["tv2"],2,["รส-กลิ่น","เนื้อสัมผัส"]]]},
+{id:"rn",cat:"stir",name:"ราดหน้า",tips:[
+ ["โขลกกระเทียมไทย เต้าเจี้ยวเฉพาะเม็ด และแคบหมูเข้าด้วยกัน เจียวไฟแรงจนหอม แล้วค่อยใส่หมูหมัก","กระเทียมไทยหอมแรงกว่า เม็ดถั่วให้ความเค็มหอมไม่เละ แคบหมูปล่อยไขมันหอมออกมา กลายเป็นฐานกลิ่นของทั้งกระทะ",["duang"],3,["รส-กลิ่น"]],
+ ["ห้ามจุ่มช้อนที่เข้าปากแล้วลงหม้อน้ำราด ชิมด้วยช้อนแยก ตักด้วยทัพพีกลางเท่านั้น","เอนไซม์ในน้ำลายย่อยแป้งต่อได้แม้อยู่นอกปาก ในการทดลองกับซุปข้นด้วยแป้ง เห็นว่าเหลวลงภายใน 5 นาที",["se"],2,["เนื้อสัมผัส","รสคงที่","คนทำร้าน"]],
+ ["เลือกแป้งตามหน้าตาที่อยากได้ แป้งมัน 2 ต่อแป้งข้าวโพด 1 คือแบบมาตรฐาน ถ้าอยากใสเงาใช้แป้งมันฝรั่ง 2 ต่อแป้งมัน 1","แป้งแต่ละชนิดให้ความใส ความเหนียว และความคงตัวไม่เท่ากัน ผสมแล้วได้ข้อดีของทั้งสองแบบ",["shopeeRn"],1,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["ละลายแป้งด้วยน้ำเย็นเท่านั้น เทลงตอนน้ำเดือดทีละครึ่ง รอเดือดอีกรอบค่อยตัดสินว่าข้นพอหรือยัง","น้ำอุ่นทำให้แป้งสุกเป็นก้อนทันที และแป้งจะข้นเต็มที่หลังเดือด ถ้ารีบเติมจะข้นเกิน",["shopeeRn","htkRn"],1,["เนื้อสัมผัส","รสคงที่"]],
+ ["ทำน้ำราดเตรียมไว้ขายทั้งวัน ให้ใช้แป้งมันเป็นหลัก","แป้งมันอุ่นซ้ำแล้วกลับมาใสได้ดีกว่า ส่วนแป้งข้าวโพดมักเซ็ตตัวเป็นเจลเมื่อเข้าตู้เย็น",["htkRn"],2,["เก็บรักษา","คนทำร้าน"]],
+ ["คลุกเส้นใหญ่กับซีอิ๊วดำ วางในกระทะร้อนจัดโดยไม่คน จนเกรียม แล้วพลิกครั้งเดียว ยกขึ้นก่อนเส้นจับเป็นก้อน","น้ำตาลในซีอิ๊วดำกลายเป็นคาราเมลบนกระทะร้อน ได้กลิ่นหอมกระทะ เส้นที่ดูเหมือนไหม้คือหัวใจของจาน",["htkRn","mich"],1,["รส-กลิ่น","สีสัน-หน้าตา"]],
+ ["หมูนุ่มแบบร้าน หมักหมูหั่นบางกับเบกกิ้งโซดาราว 1 ช้อนชาต่อเนื้อ 450 กรัม ประมาณ 30 นาที","งานทดลองของ Imperial College พบว่าหมูที่แช่เบกกิ้งโซดาเสียน้ำหนักตอนสุกน้อยกว่ากลุ่มเปรียบเทียบราว 33–39% เนื้อจึงฉ่ำกว่า",["fr","imp"],2,["เนื้อสัมผัส"]],
+ ["ใช้หมูสันคอ (ไหล่บน) และหมักกับแป้งมันและไข่ขาว","ไขมันแทรกทำให้ฉ่ำ แป้งกับไข่ขาวเป็นชั้นกันความร้อน เนื้อไม่แข็งเมื่อเจอไฟแรง",["htkRn"],1,["เนื้อสัมผัส","วัตถุดิบ"]],
+ ["น้ำราดไม่ต้องเหนียวจนยืด แค่เคลือบเส้น","ข้นเกินจะกลบรสเต้าเจี้ยวและหนักท้อง ร้านที่คนชมมักทำน้ำราดใสสีน้ำตาลอ่อน",["htkRn","wnRev"],1,["เนื้อสัมผัส"]],
+ ["หั่นคะน้าใหม่ตามจำนวนจานที่สั่งทุกครั้ง","คะน้ากรอบเขียวทุกจาน ลูกค้าสังเกตและเขียนชมในรีวิว ใช้เป็นจุดขายได้",["wnRev"],1,["สีสัน-หน้าตา","กำไร-การขาย"]],
+ ["น้ำซุปทำน้ำราดใช้กระดูกเล้ง","ร้านราดหน้าอายุกว่า 59 ปีเผยว่าเป็นตัวทำให้น้ำราดกลมกล่อม และผัดเส้นด้วยน้ำมันร้อนจัดให้ความหอมซึมทั่วเส้น",["kkUd"],1,["รส-กลิ่น","วัตถุดิบ"]]]},
+{id:"pse",cat:"noodle",name:"ผัดซีอิ๊ว",tips:[
+ ["คลุกเส้นกับซีอิ๊วดำ ซีอิ๊วขาว และน้ำตาลไว้ก่อนลงกระทะ","สีและรสติดเส้นเท่ากันทุกเส้น ไม่ต้องเทซอสตอนผัดจนเส้นเละ",["yui","wnPse2"]],
+ ["ใช้ซีอิ๊วดำเป็นตัวให้สี","ได้สีน้ำตาลเข้มแบบร้าน และน้ำตาลในซอสไหม้เป็นคาราเมลให้กลิ่นหอม",["norec","mich"]],
+ ["ปล่อยให้เส้นเกรียมติดกระทะนิดๆ ก่อนกลับ","รอยเกรียมคือกลิ่นหอมกระทะ และให้เนื้อสัมผัสที่ดีขึ้น",["wnPse","mich"]],
+ ["ดันเครื่องไปข้างหนึ่ง ตอกไข่อีกข้าง พอไข่เริ่มสุกค่อยยกเส้นกลบ","ไข่เป็นชิ้นสวย ไม่กลายเป็นผงเคลือบเส้น",["wnPse"]],
+ ["กระทะจีน ไฟแรง ผัดทีละจาน","ไฟแรงกับปริมาณน้อยทำให้เส้นได้กลิ่นกระทะ ไม่อมน้ำจนแฉะ",["mich"]],
+ ["ผัดเสร็จแล้วไม่ควรตั้งทิ้งไว้นอกตู้เย็นเกิน 2 ชั่วโมง อากาศร้อนเกิน 32 องศาให้เหลือ 1 ชั่วโมง","เป็นเกณฑ์ความปลอดภัยอาหารเพื่อลดเชื้อแบคทีเรีย สำคัญมากถ้าทำขาย",["safe"]]]},
+{id:"boat",cat:"noodle",name:"ก๋วยเตี๋ยวเรือ",tips:[
+ ["น้ำซุปต้องหอมเครื่องเทศ เช่น อบเชย โป๊ยกั๊ก พริกไทย","กลิ่นเครื่องเทศคือสิ่งที่ทำให้แยกออกจากก๋วยเตี๋ยวน้ำตกได้ทันที",["sanook"]],
+ ["ใส่เลือดลงไปต้มรวมกับน้ำซุป","ได้ซุปสีคล้ำแต่ใส ต่างจากน้ำตกที่ใส่เลือดสดตอนท้าย",["thaiger"]],
+ ["ปรุงรสให้จัดตั้งแต่ในหม้อ เสิร์ฟชามเล็ก","ลูกค้าไม่ต้องปรุงเพิ่ม และกินหลายชามต่อคน",["sanook"]],
+ ["เคี่ยวกระดูกกับรากผักชี รากขึ้นฉ่าย ตะไคร้ ข่า หัวไชเท้า แล้วช้อนฟองออกเรื่อยๆ","ได้น้ำซุปหวานจากกระดูกและผัก ไม่ขุ่น ไม่คาว",["wnBoat"]],
+ ["ทำเครื่องปรุงเองทุกอย่าง ตำเอง โขลกเอง","ร้านดังหลายร้านยึดข้อนี้ เพราะรสชาติจะเป็นของร้านเราเอง ลอกได้ยาก",["khaosod"]]]},
+{id:"fc",cat:"fry",name:"ไก่ทอด",tips:[
+ ["ทอดสองรอบ: รอบแรกทอดให้สุกราว 70% ยกขึ้น รอบสองลงทอดอีกครั้งเพื่อไล่น้ำมันออก","เป็นเทคนิคที่ร้านไก่ทอดใช้ทำให้ไก่กรอบ · หลังรอบสองไก่ต้องสุกจริง ส่วนหนาสุดได้ 74 องศาเซลเซียส ตามเกณฑ์ความปลอดภัยของสหรัฐฯ",["ownFc","fsafe"],2,["เนื้อสัมผัส","คนทำร้าน"]],
+ ["สีสวย: แช่ไก่ในน้ำเย็นผสมเกลือกับน้ำตาลอย่างละเท่าๆ กัน 30–60 นาทีในตู้เย็นก่อนชุบแป้ง","สีเหลืองทองเกิดจากโปรตีนกับน้ำตาลเจอความร้อน สูตรไก่ทอดของครัวทดลองที่สหรัฐฯ ใช้น้ำเกลือผสมน้ำตาลแบบนี้",["atkBf","ttMilk"],2,["สีสัน-หน้าตา","รส-กลิ่น"]],
+ ["สีสวยเร็วขึ้น: ผสมนมผงเล็กน้อยลงในแป้งคลุก","นมผงมีทั้งโปรตีนและน้ำตาล ครัวทดลองที่สหรัฐฯ พบว่าเนื้อที่คลุกนมผงขึ้นสีเร็วกว่ามาก · ใส่น้อยๆ เพราะสีจะเข้มเร็ว",["ttMilk"],2,["สีสัน-หน้าตา"]],
+ ["ระหว่างทอด ขยับไก่เป็นระยะ อย่าปล่อยให้แนบก้นกระทะ","ไก่ที่แตะก้นกระทะจะเกิดจุดสีเข้มไม่เท่ากัน ขยับบ่อยๆ สีจะออกมาเสมอทั้งชิ้น",["sunsetFc"],1,["สีสัน-หน้าตา","คนทำร้าน"]],
+ ["พอไก่เริ่มเหลือง เติมน้ำส้มสายชูลงในน้ำมันเล็กน้อย แล้วทอดต่อจนกรอบ","ร้านเจ้าของสูตรบอกว่าช่วยให้ไก่กรอบและไม่อมน้ำมัน · ระวังน้ำมันกระเด็น ใส่ทีละนิด ยืนห่างกระทะ",["kkKt"],2,["เนื้อสัมผัส"]],
+ ["ทาไก่ด้วยตะไคร้บดกับเกลือ แช่ช่องฟรีซ 1 คืน ล้างเครื่องออก นึ่ง 20 นาที แล้วค่อยทอดน้ำมันร้อนจัดท่วมตัว","นึ่งให้เนื้อสุกก่อน ตอนทอดจึงเน้นแค่ผิวให้กรอบ ไม่ต้องทอดนานจนไหม้นอกดิบใน เหมาะกับไก่ทั้งตัวหรือชิ้นใหญ่",["kkSalt"],2,["เนื้อสัมผัส","รส-กลิ่น"]],
+ ["ไม่ใช้แป้งเลย หมักให้เข้าเนื้อจริง แล้วคุมไฟให้น้ำมันในหนังไก่ไหลออกมา","หนังจะบางกรอบเพราะทอดแบบรีดน้ำมันออก ไม่ใช่อมน้ำมันเข้า เจ้าของร้านเลือกไก่ไซส์กลาง ราว 1.3 กิโลกรัม ให้เนื้อนุ่มกำลังดี",["michJk"],2,["เนื้อสัมผัส","วัตถุดิบ"]],
+ ["น่องไก่ แล่เนื้อส่วนที่ติดกระดูกให้แยกออกนิดหน่อยก่อนทอด โดยไม่ให้เนื้อหลุด","สุกถึงกระดูกเร็วขึ้น ไม่ต้องทอดนานจนผิวไหม้ ประหยัดเวลาและแก๊สตอนขาย",["kkLeg"],1,["เวลา","คนทำร้าน"]],
+ ["เริ่มทอดไฟแรงจนผิวพองเหลือง แล้วลดเป็นไฟกลางค่อนอ่อนจนสุกถึงใน","ไฟแรงช่วงแรกล็อกผิว ไฟอ่อนช่วงหลังให้เนื้อในสุกทันก่อนผิวไหม้",["kkLeg"],1,["เนื้อสัมผัส","สีสัน-หน้าตา"]],
+ ["กระเทียมที่ใช้หมักไก่ ตักลงทอดในน้ำมันเดียวกันตอนไก่เริ่มสุก แล้วใช้โรยหน้า","ได้กระเทียมเจียวที่มีรสเครื่องหมักติดมาด้วย ไม่ต้องทิ้งเครื่องหมักเปล่า",["kkGar"],1,["รส-กลิ่น","ต้นทุน"]],
+ ["ไก่ชิ้นใหญ่ เช่น น่อง สะโพก บั้ง 2–3 บั้งก่อนหมัก และรู้ไว้ว่าแป้งที่นิ่มลงเกิดจากความชื้นที่ค่อยๆ ซึมออกมาจากเนื้อ","เข้าใจต้นเหตุแล้วจะแก้ถูกจุด เช่น ใช้ชิ้นเล็กลงตอนส่งเดลิเวอรี หรือใช้วิธีนึ่งก่อนทอด",["ksCr"],1,["แพ็ก-เดลิเวอรี","เนื้อสัมผัส"]]]},
+{id:"hy",cat:"fry",name:"ไก่ทอดหาดใหญ่",tips:[
+ ["หอมเจียว วิธี B: ซอยหอมแขก คลุกแป้งบางๆ ทอดไฟอ่อนแค่ราว 70% แล้วยกขึ้นทันที","ความร้อนที่ค้างอยู่ในหอมจะทำให้สุกต่อเองหลังยกขึ้น สีออกมาสวยพอดี ถ้าทอดจนสีได้ที่ในกระทะ ยกขึ้นมาแล้วจะไหม้",["ownHy"],2,["สีสัน-หน้าตา","เนื้อสัมผัส","คนทำร้าน"]],
+ ["หอมเจียว วิธี A: ใช้หอมแดงไทย","หอมกว่าและกรอบนานกว่า หอมเจียวคือพระเอกของไก่ทอดหาดใหญ่ · เลือกวิธีที่ถนัด",["trHy"]],
+ ["คลุกหอมแดงซอยกับแป้งเล็กน้อยก่อนเจียวในน้ำมันอุ่น","แป้งช่วยให้หอมแดงกรอบเป็นแผ่น ไม่ไหม้ก่อนกรอบ",["phol"]],
+ ["เคลือบแป้งข้าวเจ้าบางๆ","หนังกรอบเบา ไม่แข็ง ไม่อมน้ำมัน",["trHy"]],
+ ["เครื่องหมักต้องมีลูกผักชี ยี่หร่า พริกไทยขาว โขลกละเอียด","สามตัวนี้คือกลิ่นเฉพาะของไก่ทอดหาดใหญ่",["wnHy","phol"]],
+ ["นวดไก่กับเครื่องหมักราว 2 นาที แล้วแช่ตู้เย็น 6 ชั่วโมง","เครื่องหมักซึมถึงเนื้อใน ไม่ใช่แค่หนัง",["phol"]],
+ ["ทอดสองรอบ รอบสองเร่งไฟให้แรงขึ้น","ไล่ความชื้นออกจากหนัง ทำให้กรอบนาน (เทคนิคจากไก่ทอดน้ำปลา ใช้กับไก่ทอดทั่วไปได้)",["trFish"]],
+ ["บางสูตรผสมแป้งกับโซดาแช่เย็น","ฟองอากาศทำให้แป้งเบาและกรอบขึ้น",["wnHy2"]]]},
+{id:"md",cat:"fry",name:"หมูแดง",tips:[
+ ["เลือกสะโพกหรือสันคอที่มีไขมันแทรกเล็กน้อย","ย่างแล้วเนื้อนุ่ม ไม่แห้งแข็ง",["lemon"]],
+ ["ย่างไฟอ่อนถึงกลาง พลิกบ่อย ทาน้ำหมักซ้ำระหว่างย่าง","น้ำหมักเคลือบหลายชั้น ได้สีแดงสวยและรสหวานเข้าเนื้อ",["lemon"]],
+ ["พักหมูก่อนหั่น","น้ำในเนื้อกระจายตัว ไม่ไหลออกตอนหั่น",["lemon"]],
+ ["น้ำราดใช้ซอสที่ได้จากการทำหมูแดง ข้นด้วยแป้งมัน โรยงาคั่ว","ได้รสเดียวกับตัวหมู ไม่ต้องเริ่มน้ำราดจากศูนย์",["wnMd"]],
+ ["อยากให้หมูนุ่มเร็ว หมักน้ำสับปะรดแค่ 10–15 นาที","เอนไซม์ในสับปะรดช่วยให้เนื้อนุ่ม แต่หมักนานเกินเนื้อจะเละ",["shopee"]]]},
+{id:"ty",cat:"sweet",name:"ทองหยอด",tips:[
+ ["ใช้เฉพาะไข่แดง ตีจนขึ้นฟูและเปลี่ยนเป็นสีนวล","เนื้อทองหยอดฟู ไม่แน่นกระด้าง",["trTy"]],
+ ["แป้งทองหยอดคือแป้งข้าวเจ้า 100 กรัม ผสมแป้งมัน 1 ช้อนโต๊ะ","แป้งมันช่วยให้เนื้อเหนียวนุ่ม คงรูปหยดน้ำ",["trTy"]],
+ ["เตรียมน้ำเชื่อมสองหม้อ หม้อข้นไว้หยอด หม้อใสไว้แช่","หยอดในน้ำเชื่อมข้นให้ทรงสวย แล้วแช่น้ำเชื่อมใสให้ชุ่มแต่ไม่หวานแหลม",["gtkTy","trTy"]],
+ ["ใช้น้ำลอยดอกมะลิทำน้ำเชื่อม ถ้าไม่มีใช้ใบเตยแทน","กลิ่นหอมแบบขนมไทยชาววัง",["gtkJas"]],
+ ["หยอดด้วยหางช้อนลงในน้ำเชื่อมที่กำลังเดือด","ไข่สุกทันที ได้ทรงหยดน้ำ ไม่แผ่",["trTy"]]]},
+{id:"kk",cat:"sweet",name:"ขนมครก",tips:[
+ ["ผสมแป้งข้าวเหนียวเล็กน้อยกับแป้งข้าวเจ้า แล้วใช้น้ำร้อนจัด","ตัวขนมนุ่มหนึบ ไม่ร่วน",["wnKk"]],
+ ["บางสูตรปั่นข้าวสวยหุงสุกลงในแป้ง","ได้เนื้อนุ่มและกรอบขอบดีขึ้น",["htk","ichef"]],
+ ["ใส่น้ำโซดาในแป้งตัวขนม","ฟองอากาศทำให้เนื้อเบา",["ichef"]],
+ ["หยอดแป้ง 3/4 เบ้า แล้วกดกระบวยให้แป้งล้นขึ้นข้างเบ้าราว 1 ซม.","ได้ขอบกรอบรอบตัว ใส่หน้ากะทิได้เต็ม",["gtkKk"]],
+ ["หยอดหางกะทิก่อน แล้วตามด้วยหัวกะทิ","หน้ามันเยิ้ม ไม่แตกมัน",["gtkKk"]],
+ ["ทาเบ้าด้วยน้ำมันมะพร้าว","เพิ่มกลิ่นหอมมะพร้าวโดยไม่ต้องเพิ่มต้นทุนมาก",["htk"]]]}
+];
+const CONTRIB=[
+ {id:"jdang",name:"แม่ค้าห่อหมกชุมพร",note:"ร้านห่อหมกห่อใบตองเจ้าดังในชุมพร · บอกเคล็ดหน้าร้าน 29 พ.ย. 2569",pending:"กำลังขออนุญาตใส่ชื่อร้านและรูป"}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let saved=load("kk_saved"),worked=load("kk_worked");
+let cat="stir",menu="rn",q="",view="home";
+const ALL=[];MENUS.forEach(m=>m.tips.forEach((t,i)=>ALL.push({m,t,i})));
+/* ยอด "ลองแล้วได้ผล" จากทุกคน: จะเติมจากระบบหลังบ้านเมื่อขึ้นเว็บจริง · ตอนนี้ว่าง ไม่ใส่ตัวเลขสมมติ */
+const TRIED={},TRIED_W={};
+let wt={};try{wt=JSON.parse(localStorage.getItem("kk_worked_t")||"{}")}catch(e){}
+const WEEK=7*864e5;
+const triedW=key=>Math.max(0,(TRIED_W[key]||0)-(srvMine[key]&&wt[key]&&Date.now()-wt[key]<WEEK?1:0))+(worked.includes(key)&&wt[key]&&Date.now()-wt[key]<WEEK?1:0);
+/* ระบบหลังบ้าน: ใส่ลิงก์ Apps Script ที่นี่ · ว่าง = นับในเครื่องอย่างเดียว */
+const API="https://script.google.com/macros/s/AKfycbzmNQUX-CKXs7HkWrE4uua0VlK9ebG6SMEso47Y9xxT0YGrSLrswlp2mENc6T7idl2q6g/exec";
+let DEV=localStorage.getItem("kk_dev");if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^a-z0-9]/gi,"").slice(0,32);try{localStorage.setItem("kk_dev",DEV)}catch(e){}}
+let srvMine={};/* ยอดจากเซิร์ฟเวอร์รวมโหวตของเครื่องนี้ไว้แล้ว → หักออกกันนับซ้ำ */
+async function loadCounts(){if(!API)return;try{const r=await fetch(API+"?action=counts",{cache:"no-store"});const j=await r.json();
+ Object.assign(TRIED,j.total||{});Object.assign(TRIED_W,j.week||{});
+ worked.forEach(k=>{srvMine[k]=1;});render();if(view==="top")renderTop();}catch(e){}}
+function postAPI(o){if(!API)return Promise.resolve(false);return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...o,device:DEV})}).then(()=>true).catch(()=>false)}
+const tried=key=>Math.max(0,(TRIED[key]||0)-(srvMine[key]?1:0))+(worked.includes(key)?1:0);
+const starHtml=n=>`<span class="stars" aria-label="${n} ดาว">${"★".repeat(n)}<span class="off">${"★".repeat(3-n)}</span></span>`;
+const LVS={1:"รู้แล้วต่างชัด",2:"ไม่น่าเชื่อ",3:"สูตรลับ ว้าวสุด"};
+function cntHtml(key,wk){const c=wk?triedW(key):tried(key);return c?`<span class="cnt">ลองแล้วได้ผล ${c} คน${wk?" สัปดาห์นี้":""}</span>`:`<span class="cnt zero">ยังไม่มีคนยืนยัน ลองเป็นคนแรก</span>`}
+const isContrib=t=>t[2].some(k=>CONTRIB.find(c=>c.id===k));
+function srcHtml(keys){return keys.map(k=>{const s=S[k];return s[1]?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}).join(" · ")}
+
+/* เคล็ดลับวันนี้: เลือกตามวันที่ ให้ทุกคนเห็นข้อเดียวกันในวันเดียวกัน · เน้นระดับ 2–3 */
+const POOL=ALL.filter(x=>(x.t[3]||0)>=2);
+const dayN=Math.floor((Date.now()+7*36e5)/864e5);
+let todayOff=0;
+function renderToday(){
+ const x=POOL[(dayN*7+todayOff)%POOL.length];
+ $("today").innerHTML=`<div class="lab">${todayOff?"เคล็ดลับอีกข้อ":"เคล็ดลับวันนี้"}</div><div class="menu-n">${esc(x.m.name)} · ${starHtml(x.t[3]||1)}</div>
+ <h2>${esc(x.t[0])}</h2><p><strong>ทำไมได้ผล</strong> ${esc(x.t[1])}</p>
+ <div class="acts"><button class="btn solid" data-go="${x.m.id}">ดูเคล็ดทั้งเมนู</button><button class="btn" data-more="1">สุ่มอีกข้อ</button></div>`;
+}
+
+function card(x,n){const key=x.m.id+x.i,on=saved.includes(key),w=worked.includes(key);
+ return `<article class="tip${x.t[3]===3?" wow3":""}"><div class="num">${n+1}</div><h3>${esc(x.t[0])}</h3><div class="tags">${x.t[3]?`<span class="lv l${x.t[3]}">${starHtml(x.t[3])} ${LVS[x.t[3]]}</span>`:""}${cntHtml(key)}${isContrib(x.t)?`<span class="cb">จากแม่ค้าโดยตรง</span>`:""}${(x.t[4]||[]).map(d=>`<span class="tg">${esc(d)}</span>`).join("")}</div><p class="why"><strong>ทำไมได้ผล</strong> ${esc(x.t[1])}</p>
+ <div class="foot"><span class="src">${q||cat==="saved"?esc(x.m.name)+" · ":""}ที่มา: ${srcHtml(x.t[2])}</span>
+ <div class="fb"><button class="tb w" data-w="${key}" aria-pressed="${w}">${w?"✓ ลองแล้วได้ผล":"ลองแล้วได้ผล"}</button><button class="tb" data-s="${key}" aria-pressed="${on}">${on?"บันทึกแล้ว":"บันทึก"}</button></div></div></article>`}
+
+let list=[];
+function render(){
+ $("cats").innerHTML=CATS.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${!q&&c.id===cat}">${esc(c.name)}</button>`).join("")+`<button class="cat" data-c="saved" aria-pressed="${!q&&cat==="saved"}">ที่บันทึกไว้ (${saved.length})</button>`;
+ if(q){list=ALL.filter(x=>(x.t[0]+x.t[1]+x.m.name+(x.t[4]||[]).join(" ")).includes(q));$("menus").innerHTML="";$("title").textContent=`ค้นหา "${q}"`;}
+ else if(cat==="saved"){list=ALL.filter(x=>saved.includes(x.m.id+x.i));$("menus").innerHTML="";$("title").textContent="เคล็ดลับที่บันทึกไว้";}
+ else{const ms=MENUS.filter(m=>m.cat===cat);if(!ms.find(m=>m.id===menu))menu=ms[0].id;
+  $("menus").innerHTML=ms.map(m=>`<button class="menu" data-m="${m.id}" aria-pressed="${m.id===menu}"><b>${esc(m.name)}</b><small>${m.tips.length} เคล็ดลับ</small></button>`).join("");
+  const m=MENUS.find(x=>x.id===menu);$("title").textContent=m.name;list=m.tips.map((t,i)=>({m,t,i}));}
+ $("count").textContent=list.length?`${list.length} ข้อ`:"";
+ $("stoveBtn").hidden=!list.length;
+ $("tips").innerHTML=list.length?list.map(card).join(""):`<p class="empty">${cat==="saved"&&!q?"ยังไม่มีเคล็ดลับที่บันทึกไว้ กดปุ่มบันทึกที่การ์ดได้เลย":"ไม่พบเคล็ดลับที่ตรงกับคำค้น"}</p>`;
+}
+
+let topF="week";
+function renderTop(){
+ const segs=[["week","ท็อปสัปดาห์นี้"],["all","ท็อปตลอดกาล"],["3","★★★ เท่านั้น"],["mine","ที่ฉันลองแล้ว"]];
+ const wk=topF==="week",cf=wk?triedW:tried;
+ $("topSeg").innerHTML=segs.map(([k,t])=>`<button class="cat" data-tf="${k}" aria-pressed="${topF===k}">${t}</button>`).join("");
+ let a=ALL.filter(x=>topF==="3"?x.t[3]===3:topF==="mine"?worked.includes(x.m.id+x.i):((x.t[3]||0)>=2||cf(x.m.id+x.i)>0));
+ a=a.map(x=>({x,c:cf(x.m.id+x.i)})).sort((p,q)=>q.c-p.c||(q.x.t[3]||0)-(p.x.t[3]||0)).slice(0,30);
+ $("topList").innerHTML=a.length?a.map(({x,c},i)=>`<div class="toprow"><div class="rk${i<3?" g"+(i+1):""}">${i+1}</div><div><small>${esc(x.m.name)} · ${starHtml(x.t[3]||1)}</small><h3>${esc(x.t[0])}</h3><div class="tags">${cntHtml(x.m.id+x.i,wk)}</div><div class="fb"><button class="tb" data-go="${x.m.id}">ดูทั้งเมนู</button></div></div></div>`).join(""):`<p class="empty">${topF==="mine"?"ยังไม่ได้กด ลองแล้วได้ผล ที่เคล็ดไหน":"ยังไม่มีเคล็ด"}</p>`;
+ const none=wk&&!a.some(r=>r.c);
+ $("topList").insertAdjacentHTML("afterbegin",none?`<p class="howrank" style="background:var(--card);border:1px dashed var(--line)">สัปดาห์นี้ยังไม่มีคนกดยืนยัน ด้านล่างคือเคล็ดดาวสูงที่ทีมงานแนะนำ ลองแล้วได้ผลกดยืนยันได้เลย</p>`:"");
+ $("topNote").textContent="ท็อปสัปดาห์นี้นับย้อนหลัง 7 วัน เคล็ดใหม่จึงขึ้นท็อปได้ · ช่วงทดลอง ยอดคนนับเฉพาะในเครื่องนี้ เมื่อแอปขึ้นเว็บจริงจะรวมยอดจากทุกคน";
+}
+function renderBook(){
+ const b=ALL.filter(x=>x.t[2].some(k=>k==="ownKj"||k.startsWith("mk")));
+ $("bookList").innerHTML=b.length?b.map(x=>`<div class="bitem"><small>${esc(x.m.name)}</small><b>${esc(x.t[0])}</b><small>${esc(x.t[1])}</small></div>`).join(""):`<p>กำลังรวบรวมจากคลิปของแม่</p>`;
+}
+function renderPpl(){
+ $("pplList").innerHTML=CONTRIB.map(c=>{const n=ALL.filter(x=>x.t[2].includes(c.id));
+  return `<div class="person"><div class="av">${esc(c.name.charAt(0))}</div><div><b>${esc(c.name)}</b><small>${esc(c.note)}</small><small>${n.length} เคล็ดลับ · ${n.map(x=>esc(x.m.name)).filter((v,i,a)=>a.indexOf(v)===i).join(", ")}</small>${c.pending?`<small>${esc(c.pending)}</small>`:""}<div class="fb" style="margin-top:8px"><button class="tb" data-go="${n[0]?n[0].m.id:""}">ดูเคล็ดลับ</button></div></div></div>`}).join("");
+}
+
+function show(v){view=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+ document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.v===v)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
+ if(v==="book")renderBook();if(v==="top")renderTop();if(v==="ppl")renderPpl();scrollTo(0,0);}
+function goMenu(id){const m=MENUS.find(x=>x.id===id);if(!m)return;cat=m.cat;menu=id;q="";$("q").value="";show("home");render();$("title").scrollIntoView({behavior:"smooth",block:"start"});}
+
+/* โหมดหน้าเตา */
+let st=0,lock=null;
+async function wake(){try{if("wakeLock" in navigator){lock=await navigator.wakeLock.request("screen");$("stWake").textContent="จอจะไม่ดับระหว่างเปิดโหมดนี้";}else $("stWake").textContent="เครื่องนี้สั่งจอไม่ดับไม่ได้ แตะจอบ่อยๆ ได้";}catch(e){$("stWake").textContent="";}}
+function stRender(){const x=list[st];
+ $("stMenu").textContent=q?`ค้นหา "${q}"`:$("title").textContent;$("stCount").textContent=`ข้อ ${st+1} จาก ${list.length}`;
+ $("stCard").innerHTML=`<div class="st-n">เคล็ดที่ ${st+1}${q||cat==="saved"?" · "+esc(x.m.name):""}</div><h2>${esc(x.t[0])}</h2><p>${esc(x.t[1])}</p><span class="src">ที่มา: ${srcHtml(x.t[2])}</span>`;
+ $("stDots").innerHTML=list.length<=20?list.map((_,i)=>`<i class="${i===st?"on":""}"></i>`).join(""):"";
+ $("stPrev").disabled=st===0;$("stNext").textContent=st===list.length-1?"จบแล้ว":"ถัดไป";}
+function stOpen(){if(!list.length)return;st=0;$("stove").classList.add("on");document.body.style.overflow="hidden";stRender();wake();$("stNext").focus();}
+function stClose(){$("stove").classList.remove("on");document.body.style.overflow="";try{lock&&lock.release()}catch(e){}lock=null;}
+function stGo(d){const n=st+d;if(n<0)return;if(n>=list.length){stClose();return;}st=n;stRender();}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("stove").classList.contains("on"))wake();});
+let tx=null;$("stove").addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+$("stove").addEventListener("touchend",e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)stGo(d<0?1:-1);tx=null;});
+document.addEventListener("keydown",e=>{if(!$("stove").classList.contains("on"))return;if(e.key==="ArrowRight")stGo(1);if(e.key==="ArrowLeft")stGo(-1);if(e.key==="Escape")stClose();});
+$("stoveBtn").onclick=stOpen;$("stClose").onclick=stClose;$("stPrev").onclick=()=>stGo(-1);$("stNext").onclick=()=>stGo(1);
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.v)show(b.dataset.v);
+ else if(b.dataset.go)goMenu(b.dataset.go);
+ else if(b.dataset.more){todayOff++;renderToday();}
+ else if(b.dataset.c){cat=b.dataset.c;q="";$("q").value="";render();}
+ else if(b.dataset.m){menu=b.dataset.m;render();$("title").scrollIntoView({behavior:"smooth",block:"start"});}
+ else if(b.dataset.s){const k=b.dataset.s;saved=saved.includes(k)?saved.filter(x=>x!==k):[...saved,k];save("kk_saved",saved);render();}
+ else if(b.dataset.w){const k=b.dataset.w;worked=worked.includes(k)?worked.filter(x=>x!==k):[...worked,k];if(worked.includes(k))wt[k]=Date.now();else delete wt[k];try{localStorage.setItem("kk_worked_t",JSON.stringify(wt))}catch(e){}save("kk_worked",worked);postAPI({type:"vote",key:k,on:worked.includes(k)});render();if(view==="top")renderTop();}
+ else if(b.dataset.tf){topF=b.dataset.tf;renderTop();}
+});
+$("q").addEventListener("input",e=>{q=e.target.value.trim();if(view!=="home")show("home");render();});
+
+/* ส่งเคล็ดลับ: ต้นแบบยังไม่มีระบบหลังบ้าน → เรียงข้อความแล้วแชร์/คัดลอก */
+$("sendForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);
+ const txt=`ส่งเคล็ดลับ ครัวเคล็ดลับ\nเมนู: ${f.get("menu")}\nเคล็ดลับ: ${f.get("tip")}\nทำไมได้ผล: ${f.get("why")||"-"}\nเครดิต: ${f.get("name")}\nลิงก์: ${f.get("link")||"-"}\nยินยอมให้เรียบเรียงและเผยแพร่พร้อมเครดิต: ใช่`;
+ const m=$("sendMsg");m.style.display="block";
+ if(API){m.textContent="กำลังส่ง...";const ok=await postAPI({type:"tip",menu:f.get("menu"),tip:f.get("tip"),why:f.get("why")||"",name:f.get("name"),link:f.get("link")||""});
+  if(ok){m.textContent="ส่งเรียบร้อย ขอบคุณค่ะ ทีมงานจะตรวจก่อนลงในแอป";e.target.reset();return;}}
+ try{if(!navigator.share)throw 0;await navigator.share({title:"ส่งเคล็ดลับ",text:txt});m.textContent="ขอบคุณค่ะ ทีมงานจะตรวจก่อนลงในแอป";}
+ catch(a){try{await navigator.clipboard.writeText(txt);m.textContent="ช่วงทดลองยังส่งอัตโนมัติไม่ได้ คัดลอกข้อความให้แล้ว ส่งให้ทีมงานทาง LINE ได้เลยค่ะ";}
+ catch(b){m.textContent="ช่วงทดลองยังส่งอัตโนมัติไม่ได้ ค้างที่ข้อความนี้แล้วคัดลอกส่งทีมงานได้เลยค่ะ\n\n"+txt;m.style.whiteSpace="pre-wrap";}}});
+
+/* ติดตั้งแอป */
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;});
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(standalone)$("installBtn").hidden=true;
+$("installBtn").onclick=async()=>{
+ if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return;}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const framed=window.top!==window.self;
+ $("installBody").innerHTML=ios?`<ol><li>เปิดหน้านี้ด้วย Safari</li><li>แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ด้านล่างจอ</li><li>เลื่อนลงแล้วแตะ "เพิ่มไปยังหน้าจอโฮม"</li><li>แตะ "เพิ่ม" ไอคอนครัวเคล็ดลับจะอยู่บนหน้าจอ</li></ol>`+(framed?`<p>หน้านี้เป็นตัวลอง ติดตั้งจริงได้เมื่อขึ้นเว็บของแอปแล้ว</p>`:"")
+ :`<ol><li>เปิดหน้านี้ด้วย Chrome</li><li>แตะปุ่มสามจุดมุมขวาบน</li><li>แตะ "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"</li></ol>`+(framed?`<p>หน้านี้เป็นตัวลอง ติดตั้งจริงได้เมื่อขึ้นเว็บของแอปแล้ว</p>`:"");
+ $("installDlg").showModal();};
+$("installClose").onclick=()=>$("installDlg").close();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+renderToday();render();loadCounts();
+}
+</script>
+</body>
+</html>
