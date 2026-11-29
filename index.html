@@ -179,6 +179,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="head"><div><h2 id="title"></h2><p id="count"></p></div><button class="btn solid" id="stoveBtn" type="button">โหมดหน้าเตา</button></div>
   <div class="tips" id="tips"></div>
   <p class="note">ต้นแบบทดลอง R6 · เคล็ดลับเรียบเรียงใหม่ด้วยคำของเรา กดชื่อแหล่งที่มาเพื่อดูต้นฉบับ · ยังไม่ได้ทดลองทำจริงทุกข้อ · ปุ่ม "ลองแล้วได้ผล" ตอนนี้จำไว้ในเครื่องคุณเท่านั้น</p>
+  <p class="note"><a href="privacy.html" style="color:inherit">นโยบายความเป็นส่วนตัว</a></p>
 </section>
 
 <section class="view" id="v-book">
@@ -218,6 +219,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <button class="btn solid" type="submit">ส่งเคล็ดลับ</button>
     <div class="msg" id="sendMsg" role="status"></div>
   </form>
+  <p style="color:var(--mute);font-size:15px">ข้อมูลที่ส่งมาใช้ตาม<a href="privacy.html" style="color:var(--leaf)">นโยบายความเป็นส่วนตัว</a></p>
 </section>
 </main>
 
@@ -854,7 +856,7 @@ $("installBtn").onclick=async()=>{
  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return;}
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  const framed=window.top!==window.self;
- $("installBody").innerHTML=ios?`<ol><li>เปิดหน้านี้ด้วย Safari</li><li>แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ด้านล่างจอ</li><li>เลื่อนลงแล้วแตะ "เพิ่มไปยังหน้าจอโฮม"</li><li>แตะ "เพิ่ม" ไอคอนครัวเคล็ดลับจะอยู่บนหน้าจอ</li></ol>`+(framed?`<p>หน้านี้เป็นตัวลอง ติดตั้งจริงได้เมื่อขึ้นเว็บของแอปแล้ว</p>`:"")
+ $("installBody").innerHTML=ios?`<ol><li>เปิดหน้านี้ด้วยแอป Safari (ถ้าเปิดอยู่ในแอป Google, LINE หรือ Facebook ให้คัดลอกลิงก์ไปวางในช่องที่อยู่ของ Safari ด้านล่างจอ)</li><li>แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ด้านล่างจอ</li><li>เลื่อนลงแล้วแตะ "เพิ่มไปยังหน้าจอโฮม"</li><li>แตะ "เพิ่ม" ไอคอนครัวเคล็ดลับจะอยู่บนหน้าจอ</li></ol>`+(framed?`<p>หน้านี้เป็นตัวลอง ติดตั้งจริงได้เมื่อขึ้นเว็บของแอปแล้ว</p>`:"")
  :`<ol><li>เปิดหน้านี้ด้วย Chrome</li><li>แตะปุ่มสามจุดมุมขวาบน</li><li>แตะ "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"</li></ol>`+(framed?`<p>หน้านี้เป็นตัวลอง ติดตั้งจริงได้เมื่อขึ้นเว็บของแอปแล้ว</p>`:"");
  $("installDlg").showModal();};
 $("installClose").onclick=()=>$("installDlg").close();
