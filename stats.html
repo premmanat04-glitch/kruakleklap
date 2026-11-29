@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f5c3a">
+<title>ยอดแอป · ครัวเคล็ดลับ</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1f5c3a;--g2:#2f7a50;--cream:#fbf8f1;--card:#fff;--line:#ece4d3;--tur:#f4b400;--chili:#d7261e;--ink:#2b2b2b;--mute:#6b6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Sarabun,sans-serif;font-size:17px;-webkit-text-size-adjust:100%}
+header{background:var(--g);color:#f6e7c1;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;position:sticky;top:0;z-index:2}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-family:Kanit,sans-serif;font-weight:700;font-size:22px;margin:0}
+.upd{font-size:14px;color:#cfe3d5;margin-top:2px}
+button{font-family:Kanit,sans-serif;font-size:16px;border:0;border-radius:12px;padding:10px 14px;background:var(--tur);color:#2b2b2b;cursor:pointer}
+main{max-width:560px;overflow-x:hidden;margin:0 auto;padding:14px 14px 40px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.tile .lab{font-size:14px;color:var(--mute)}
+.tile .num{font-family:Kanit,sans-serif;font-weight:700;font-size:38px;line-height:1.1;color:var(--g)}
+.tile .sub{font-size:13px;color:var(--mute)}
+.tile.today{border:2px solid var(--tur)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+h2{font-family:Kanit,sans-serif;font-weight:500;font-size:18px;margin:0 0 4px;color:var(--g)}
+.note{font-size:14px;color:var(--mute);margin:0 0 10px}
+.src{margin:10px 0}
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px}
+.srow b{font-family:Kanit,sans-serif;font-weight:500;font-size:18px;color:var(--g);white-space:nowrap}
+.srow small{color:var(--mute);font-size:13px}
+.bar{height:12px;background:#f1ebdd;border-radius:6px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g2);border-radius:6px}
+.src.hl .bar i{background:var(--tur)}
+.days{display:flex;align-items:flex-end;gap:4px;height:130px;margin-top:6px}
+.d{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.d i{display:block;width:100%;background:var(--g2);border-radius:4px 4px 0 0;min-height:2px}
+.d.t i{background:var(--tur)}
+.d span{font-size:10px;white-space:nowrap;min-height:14px;color:var(--mute);margin-top:4px}
+.d em{font-style:normal;font-size:12px;font-family:Kanit,sans-serif;color:var(--g);margin-bottom:2px}
+.mini{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+.mini b{font-family:Kanit,sans-serif;font-size:24px;color:var(--chili)}
+.msg{background:#fff4d6;border:1px solid #f2d78a;border-radius:12px;padding:12px;margin-top:12px;font-size:15px}
+.err{background:#fdeaea;border-color:#f0b4b0}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1>ยอดแอปครัวเคล็ดลับ</h1><div class="upd" id="upd">กำลังโหลด…</div></div>
+    <button id="re" type="button">รีเฟรช</button>
+  </div>
+</header>
+<main>
+  <div id="msg"></div>
+  <div class="tiles">
+    <div class="tile today"><div class="lab">วันนี้</div><div class="num" id="tP">–</div><div class="sub" id="tO">คน</div></div>
+    <div class="tile"><div class="lab">7 วัน</div><div class="num" id="wP">–</div><div class="sub" id="wO">คน</div></div>
+    <div class="tile"><div class="lab">ทั้งหมด</div><div class="num" id="aP">–</div><div class="sub" id="aO">คน</div></div>
+  </div>
+
+  <div class="card">
+    <h2>คนมาจากไหน</h2>
+    <p class="note">นับเป็นคน (เครื่องไม่ซ้ำ) ตั้งแต่เริ่มนับ</p>
+    <div id="srcs"></div>
+  </div>
+
+  <div class="card">
+    <h2>รายวัน 14 วันล่าสุด</h2>
+    <p class="note">จำนวนคนที่เปิดแอปในแต่ละวัน · แท่งเหลือง = วันนี้</p>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="card mini"><span>เคล็ดที่คนส่งมา รอพี่ตรวจ</span><b id="pend">–</b></div>
+
+  <footer>หน้านี้สำหรับเจ้าของแอปเท่านั้น · อัปเดตเองทุก 1 นาที</footer>
+</main>
+<script>
+const API="https://script.google.com/macros/s/AKfycbzmNQUX-CKXs7HkWrE4uua0VlK9ebG6SMEso47Y9xxT0YGrSLrswlp2mENc6T7idl2q6g/exec";
+const NAMES={fb:"ลิงก์ในโพสต์ Facebook",fbqr:"QR ในรูปโพสต์ Facebook",qr:"QR หน้าร้าน",friend:"เพื่อนส่งมาให้",share:"ลิงก์ที่มีคนแชร์",line:"มาจาก LINE",google:"ค้นเจอใน Google",app:"เปิดจากไอคอนในมือถือ",direct:"เข้าเอง / ไม่ทราบที่มา"};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let key=null;
+(function(){const m=location.hash.match(/k=([a-z0-9]+)/i);if(m){key=m[1];store.set("kkStatsKey",key);history.replaceState(null,"",location.pathname)}else key=store.get("kkStatsKey")})();
+const demo=/[?&]demo\b/.test(location.search);
+function th(n){return Number(n||0).toLocaleString("th-TH")}
+function ago(t){if(!t)return"ยังไม่มีคนเข้า";const m=Math.round((Date.now()-t)/60000);if(m<1)return"เมื่อครู่";if(m<60)return m+" นาทีที่แล้ว";const h=Math.round(m/60);if(h<24)return h+" ชั่วโมงที่แล้ว";return Math.round(h/24)+" วันที่แล้ว"}
+function clock(t){return new Date(t).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Bangkok"})}
+function msg(t,err){$("msg").innerHTML=t?'<div class="msg'+(err?' err':'')+'">'+t+'</div>':""}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(d){
+  $("tP").textContent=th(d.today.people);$("tO").textContent="คน · เปิด "+th(d.today.opens)+" ครั้ง";
+  $("wP").textContent=th(d.week.people);$("wO").textContent="คน · เปิด "+th(d.week.opens)+" ครั้ง";
+  $("aP").textContent=th(d.people);$("aO").textContent="คน · เปิด "+th(d.opens)+" ครั้ง";
+  const max=Math.max(1,...d.src.map(s=>s.people));
+  $("srcs").innerHTML=d.src.length?d.src.map(s=>{const hl=/^(fb|fbqr|qr)$/.test(s.src);
+    return '<div class="src'+(hl?' hl':'')+'"><div class="srow"><span>'+esc(NAMES[s.src]||s.src)+'</span><b>'+th(s.people)+' คน <small>· '+th(s.opens)+' ครั้ง</small></b></div><div class="bar"><i style="width:'+Math.round(s.people/max*100)+'%"></i></div></div>'}).join("")
+    :'<p class="note">ยังไม่มีข้อมูล</p>';
+  const dm=Math.max(1,...d.daily.map(x=>x.people));const last=d.daily.length-1;
+  $("days").innerHTML=d.daily.map((x,i)=>{const p=x.day.split("-");
+    return '<div class="d'+(i===last?' t':'')+'"><em>'+(x.people||"")+'</em><i style="height:'+Math.round(x.people/dm*100)+'%"></i><span>'+((last-i)%2===0?(+p[2])+'/'+(+p[1]):'')+'</span></div>'}).join("");
+  $("pend").textContent=th(d.pendingTips);
+  $("upd").textContent="อัปเดต "+clock(d.at)+" · คนล่าสุดเข้า "+ago(d.last);
+}
+function demoData(){const now=Date.now(),daily=[];for(let i=13;i>=0;i--){const t=new Date(now-i*864e5);daily.push({day:t.toISOString().slice(0,10),people:i>2?0:[3,8,5][2-i],opens:0})}
+  return{ok:true,at:now,last:now-7*60000,people:16,opens:22,today:{people:5,opens:7},week:{people:16,opens:22},src:[{src:"fb",people:7,opens:9},{src:"qr",people:4,opens:5},{src:"fbqr",people:3,opens:3},{src:"direct",people:2,opens:5}],daily,pendingTips:1}}
+let busy=false;
+async function load(){
+  if(demo){render(demoData());msg("ตัวอย่างข้อมูลสมมติ (โหมดทดสอบ)");return}
+  if(!key){msg("ลิงก์นี้ไม่มีรหัสเปิดดู กรุณาเปิดจากลิงก์ที่โบว์ส่งให้",true);$("upd").textContent="";return}
+  if(busy)return;busy=true;$("re").textContent="…";
+  try{const r=await fetch(API+"?action=stats&k="+encodeURIComponent(key)+"&_="+Date.now());const d=await r.json();
+    if(!d.ok){msg(d.err==="key"?"รหัสเปิดดูไม่ถูกต้อง กรุณาเปิดจากลิงก์ที่โบว์ส่งให้":"ระบบหลังบ้านยังไม่พร้อม ลองใหม่อีกครั้ง",true)}else{msg("");render(d)}}
+  catch(e){msg("โหลดไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วกดรีเฟรช",true)}
+  finally{busy=false;$("re").textContent="รีเฟรช"}
+}
+$("re").onclick=load;
+load();
+setInterval(()=>{if(document.visibilityState==="visible")load()},60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load()});
+</script>
+</body>
+</html>
