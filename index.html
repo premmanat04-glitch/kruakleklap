@@ -165,7 +165,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 </head>
 <body>
 <header>
-  <div class="row"><h1>ครัว<span>เคล็ดลับ</span></h1><button class="pill" id="installBtn" type="button">ติดตั้งแอป</button></div>
+  <div class="row"><h1>ครัว<span>เคล็ดลับ</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="pill" id="shareApp" type="button">แชร์แอป</button><button class="pill" id="installBtn" type="button">ติดตั้งแอป</button></span></div>
   <p class="sub">ไม่สอนวิธีทำ มีแต่เคล็ดลับที่ทำให้อร่อยกว่าเดิม</p>
   <div class="search"><input id="q" type="search" placeholder="ค้นหา เช่น กรอบ, กะทิ, ไข่" aria-label="ค้นหาเคล็ดลับ"></div>
 </header>
@@ -840,9 +840,13 @@ function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.
  el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},2600);}
 async function shareTip(key){const x=ALL.find(a=>a.m.id+a.i===key);if(!x)return;
  const url=location.origin+location.pathname+"#"+x.m.id;
- const text=`เคล็ดลับ${x.m.name}: ${x.t[0]}\nทำไมได้ผล: ${x.t[1]}\n\nดูเคล็ดอื่นฟรีในแอปครัวเคล็ดลับ`;
+ const tag="#"+x.m.name.replace(/\(.*?\)/g,"").replace(/[^\u0E00-\u0E7Fa-z0-9]/gi,"");
+ const text=`เคล็ดลับ${x.m.name}: ${x.t[0]}\nทำไมได้ผล: ${x.t[1]}\n\nดูเคล็ดอื่นฟรีในแอปครัวเคล็ดลับ\n#ครัวเคล็ดลับ #เคล็ดลับทำอาหาร ${tag}`;
+ doShare(text,url);}
+async function doShare(text,url){
  if(navigator.share){try{await navigator.share({title:"ครัวเคล็ดลับ",text,url});}catch(e){}return;}
  try{await navigator.clipboard.writeText(text+"\n"+url);toast("คัดลอกแล้ว ไปวางใน LINE หรือ Facebook ได้เลย");}catch(e){toast("แชร์ไม่ได้ในเบราว์เซอร์นี้");}}
+$("shareApp").onclick=()=>doShare("ครัวเคล็ดลับ แอปรวมเคล็ดลับทำอาหารไทยจากแม่ค้าและครัวบ้าน ไม่สอนวิธีทำ มีแต่เคล็ดที่ทำให้อร่อยกว่าเดิม ใช้ฟรี ไม่ต้องสมัคร\n#ครัวเคล็ดลับ #เคล็ดลับทำอาหาร #อาหารไทย",location.origin+location.pathname);
 /* เปิดเมนูจากลิงก์ที่แชร์มา เช่น #pse */
 {const h=decodeURIComponent(location.hash.slice(1));if(MENUS.some(m=>m.id===h))setTimeout(()=>goMenu(h),50);}
 $("q").addEventListener("input",e=>{q=e.target.value.trim();if(view!=="home")show("home");render();});
