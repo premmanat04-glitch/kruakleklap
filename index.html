@@ -760,13 +760,13 @@ function renderToday(){
  const x=POOL[(dayN*7+todayOff)%POOL.length];
  $("today").innerHTML=`<div class="lab">${todayOff?"เคล็ดลับอีกข้อ":"เคล็ดลับวันนี้"}</div><div class="menu-n">${esc(x.m.name)} · ${starHtml(x.t[3]||1)}</div>
  <h2>${esc(x.t[0])}</h2><p><strong>ทำไมได้ผล</strong> ${esc(x.t[1])}</p>
- <div class="acts"><button class="btn solid" data-go="${x.m.id}">ดูเคล็ดทั้งเมนู</button><button class="btn" data-more="1">สุ่มอีกข้อ</button><button class="btn" data-sh="${x.m.id+x.i}">แชร์</button></div>`;
+ <div class="acts"><button class="btn solid" data-go="${x.m.id}">ดูเคล็ดทั้งเมนู</button><button class="btn" data-more="1">สุ่มอีกข้อ</button><button class="btn" data-ln="${x.m.id+x.i}">ส่งให้เพื่อน</button><button class="btn" data-cp="${x.m.id+x.i}">คัดลอก</button><button class="btn" data-sh="${x.m.id+x.i}">แชร์</button></div>`;
 }
 
 function card(x,n){const key=x.m.id+x.i,on=saved.includes(key),w=worked.includes(key);
  return `<article class="tip${x.t[3]===3?" wow3":""}"><div class="num">${n+1}</div><h3>${esc(x.t[0])}</h3><div class="tags">${x.t[3]?`<span class="lv l${x.t[3]}">${starHtml(x.t[3])} ${LVS[x.t[3]]}</span>`:""}${cntHtml(key)}${isContrib(x.t)?`<span class="cb">จากแม่ค้าโดยตรง</span>`:""}${(x.t[4]||[]).map(d=>`<span class="tg">${esc(d)}</span>`).join("")}</div><p class="why"><strong>ทำไมได้ผล</strong> ${esc(x.t[1])}</p>
  <div class="foot"><span class="src">${q||cat==="saved"?esc(x.m.name)+" · ":""}ที่มา: ${srcHtml(x.t[2])}</span>
- <div class="fb"><button class="tb w" data-w="${key}" aria-pressed="${w}">${w?"✓ ลองแล้วได้ผล":"ลองแล้วได้ผล"}</button><button class="tb" data-s="${key}" aria-pressed="${on}">${on?"บันทึกแล้ว":"บันทึก"}</button><button class="tb" data-sh="${key}">แชร์</button></div></div></article>`}
+ <div class="fb"><button class="tb w" data-w="${key}" aria-pressed="${w}">${w?"✓ ลองแล้วได้ผล":"ลองแล้วได้ผล"}</button><button class="tb" data-s="${key}" aria-pressed="${on}">${on?"บันทึกแล้ว":"บันทึก"}</button><button class="tb" data-ln="${key}">ส่งให้เพื่อน</button><button class="tb" data-cp="${key}">คัดลอก</button><button class="tb" data-sh="${key}">แชร์</button></div></div></article>`}
 
 let list=[];
 function render(){
@@ -834,6 +834,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(b.dataset.w){const k=b.dataset.w;worked=worked.includes(k)?worked.filter(x=>x!==k):[...worked,k];if(worked.includes(k))wt[k]=Date.now();else delete wt[k];try{localStorage.setItem("kk_worked_t",JSON.stringify(wt))}catch(e){}save("kk_worked",worked);postAPI({type:"vote",key:k,on:worked.includes(k)});render();if(view==="top")renderTop();}
  else if(b.dataset.tf){topF=b.dataset.tf;renderTop();}
  else if(b.dataset.sh)shareTip(b.dataset.sh);
+ else if(b.dataset.ln)lineTip(b.dataset.ln);
+ else if(b.dataset.cp)copyTip(b.dataset.cp);
 });
 /* แชร์เคล็ด */
 function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:#1d221e;color:#fff;padding:10px 16px;border-radius:12px;font:600 15px Sarabun,sans-serif;z-index:50;max-width:90vw;text-align:center";document.body.appendChild(el);}
@@ -843,6 +845,14 @@ async function shareTip(key){const x=ALL.find(a=>a.m.id+a.i===key);if(!x)return;
  const tag="#"+x.m.name.replace(/\(.*?\)/g,"").replace(/[^\u0E00-\u0E7Fa-z0-9]/gi,"");
  const text=`เคล็ดลับ${x.m.name}: ${x.t[0]}\nทำไมได้ผล: ${x.t[1]}\n\nดูเคล็ดอื่นฟรีในแอปครัวเคล็ดลับ\n#ครัวเคล็ดลับ #เคล็ดลับทำอาหาร ${tag}`;
  doShare(text,url);}
+/* ส่งให้เพื่อนทาง LINE: เปิดหน้าเลือกเพื่อนใน LINE ทันที */
+function friendText(key){const x=ALL.find(a=>a.m.id+a.i===key);if(!x)return "";
+ return `เห็นเคล็ดนี้แล้วนึกถึงเลย\n\nเคล็ดลับ${x.m.name}: ${x.t[0]}\nทำไมได้ผล: ${x.t[1]}\n\nดูต่อในแอปครัวเคล็ดลับ\n${location.origin+location.pathname+"#"+x.m.id}`;}
+function lineTip(key){const t=friendText(key);if(t)location.href="https://line.me/R/share?text="+encodeURIComponent(t);}
+/* คัดลอกไปวางส่งเพื่อนทางไหนก็ได้ (LINE, Messenger, ฯลฯ) */
+async function copyTip(key){const t=friendText(key);if(!t)return;
+ try{await navigator.clipboard.writeText(t);toast("คัดลอกแล้ว ไปวางส่งเพื่อนได้เลย");}
+ catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();toast(ok?"คัดลอกแล้ว ไปวางส่งเพื่อนได้เลย":"คัดลอกไม่ได้ ลองกดปุ่มแชร์แทน");}}
 async function doShare(text,url){
  if(navigator.share){try{await navigator.share({title:"ครัวเคล็ดลับ",text,url});}catch(e){}return;}
  try{await navigator.clipboard.writeText(text+"\n"+url);toast("คัดลอกแล้ว ไปวางใน LINE หรือ Facebook ได้เลย");}catch(e){toast("แชร์ไม่ได้ในเบราว์เซอร์นี้");}}
