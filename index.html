@@ -744,7 +744,7 @@ const WEEK=7*864e5;
 const triedW=key=>Math.max(0,(TRIED_W[key]||0)-(srvMine[key]&&wt[key]&&Date.now()-wt[key]<WEEK?1:0))+(worked.includes(key)&&wt[key]&&Date.now()-wt[key]<WEEK?1:0);
 /* ระบบหลังบ้าน: ใส่ลิงก์ Apps Script ที่นี่ · ว่าง = นับในเครื่องอย่างเดียว */
 const API="https://script.google.com/macros/s/AKfycbzmNQUX-CKXs7HkWrE4uua0VlK9ebG6SMEso47Y9xxT0YGrSLrswlp2mENc6T7idl2q6g/exec";
-let DEV=localStorage.getItem("kk_dev");if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^a-z0-9]/gi,"").slice(0,32);try{localStorage.setItem("kk_dev",DEV)}catch(e){}}
+let DEV=localStorage.getItem("kk_dev");const NEWDEV=!DEV;if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^a-z0-9]/gi,"").slice(0,32);try{localStorage.setItem("kk_dev",DEV)}catch(e){}}
 let srvMine={};/* ยอดจากเซิร์ฟเวอร์รวมโหวตของเครื่องนี้ไว้แล้ว → หักออกกันนับซ้ำ */
 async function loadCounts(){if(!API)return;try{const r=await fetch(API+"?action=counts",{cache:"no-store"});const j=await r.json();
  Object.assign(TRIED,j.total||{});Object.assign(TRIED_W,j.week||{});
@@ -862,6 +862,14 @@ async function doShare(text,url){
  if(navigator.share){try{await navigator.share({title:"ครัวเคล็ดลับ",text,url});}catch(e){}return;}
  try{await navigator.clipboard.writeText(text+"\n"+url);toast("คัดลอกแล้ว ไปวางใน LINE หรือ Facebook ได้เลย");}catch(e){toast("แชร์ไม่ได้ในเบราว์เซอร์นี้");}}
 $("shareApp").onclick=()=>doShare("ครัวเคล็ดลับ แอปรวมเคล็ดลับทำอาหารไทยจากแม่ค้าและครัวบ้าน ไม่สอนวิธีทำ มีแต่เคล็ดที่ทำให้อร่อยกว่าเดิม ใช้ฟรี ไม่ต้องสมัคร\n#ครัวเคล็ดลับ #เคล็ดลับทำอาหาร #อาหารไทย",location.origin+location.pathname);
+/* นับคนเข้าแอป แยกช่องทาง (ครั้งเดียวต่อการเปิด 1 รอบ ไม่ใช้คุกกี้) */
+(function(){let seen=null;try{seen=sessionStorage.getItem("kk_vs")}catch(e){}
+ const qs=new URLSearchParams(location.search);let src=(qs.get("src")||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,20);
+ if(!src){if(/-f$/i.test(location.hash))src="friend";else if(location.hash.length>1)src="share";
+  else{const r=document.referrer||"";src=/facebook|fb\.com/i.test(r)?"fb":/line\.me|liff\.line/i.test(r)?"line":/google\./i.test(r)?"google":(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?"app":"direct";}}
+ if(qs.has("src")){qs.delete("src");const q=qs.toString();try{history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}catch(e){}}
+ if(seen)return;try{sessionStorage.setItem("kk_vs","1")}catch(e){}
+ postAPI({type:"visit",src,first:NEWDEV});})();
 /* เปิดเมนูจากลิงก์ที่แชร์มา เช่น #pse */
 {const mt=decodeURIComponent(location.hash.slice(1)).match(/^([a-z0-9]+)(?:-(\d+))?(-f)?$/i);
  if(mt&&MENUS.some(m=>m.id===mt[1]))setTimeout(()=>{goMenu(mt[1]);
