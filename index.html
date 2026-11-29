@@ -35,6 +35,11 @@ header .row{display:flex;align-items:center;justify-content:space-between;gap:12
 h1{font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:700}
 h1 span{color:var(--tur)}
 .sub{opacity:.9;margin:4px 0 12px;font-size:15px}
+.tip.hl{outline:3px solid var(--tur);outline-offset:3px;animation:hlp 1.2s ease 2}@keyframes hlp{50%{outline-color:transparent}}
+.fr{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;background:var(--leaf);color:#fff;border-radius:16px;padding:14px 44px 14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:560px;margin:0 auto}
+.fr b{font-family:Kanit,Sarabun,sans-serif;font-size:17px;display:block}.fr p{margin:2px 0 10px;font-size:15px;opacity:.92}
+.fr .x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:transparent;color:#fff;font-size:22px}
+.fr .btn{border-color:#fff;color:#fff;min-height:42px}
 .pill{font-size:13px;background:rgba(255,255,255,.16);color:#fff;border:0;padding:6px 12px;border-radius:99px;white-space:nowrap;min-height:36px}
 .search{display:flex;background:#fff;border-radius:14px;overflow:hidden}
 .search input{flex:1;border:0;padding:13px 16px;font:16px Sarabun,sans-serif;color:#1d221e;background:#fff}
@@ -764,7 +769,7 @@ function renderToday(){
 }
 
 function card(x,n){const key=x.m.id+x.i,on=saved.includes(key),w=worked.includes(key);
- return `<article class="tip${x.t[3]===3?" wow3":""}"><div class="num">${n+1}</div><h3>${esc(x.t[0])}</h3><div class="tags">${x.t[3]?`<span class="lv l${x.t[3]}">${starHtml(x.t[3])} ${LVS[x.t[3]]}</span>`:""}${cntHtml(key)}${isContrib(x.t)?`<span class="cb">จากแม่ค้าโดยตรง</span>`:""}${(x.t[4]||[]).map(d=>`<span class="tg">${esc(d)}</span>`).join("")}</div><p class="why"><strong>ทำไมได้ผล</strong> ${esc(x.t[1])}</p>
+ return `<article class="tip${x.t[3]===3?" wow3":""}" data-k="${key}"><div class="num">${n+1}</div><h3>${esc(x.t[0])}</h3><div class="tags">${x.t[3]?`<span class="lv l${x.t[3]}">${starHtml(x.t[3])} ${LVS[x.t[3]]}</span>`:""}${cntHtml(key)}${isContrib(x.t)?`<span class="cb">จากแม่ค้าโดยตรง</span>`:""}${(x.t[4]||[]).map(d=>`<span class="tg">${esc(d)}</span>`).join("")}</div><p class="why"><strong>ทำไมได้ผล</strong> ${esc(x.t[1])}</p>
  <div class="foot"><span class="src">${q||cat==="saved"?esc(x.m.name)+" · ":""}ที่มา: ${srcHtml(x.t[2])}</span>
  <div class="fb"><button class="tb w" data-w="${key}" aria-pressed="${w}">${w?"✓ ลองแล้วได้ผล":"ลองแล้วได้ผล"}</button><button class="tb" data-s="${key}" aria-pressed="${on}">${on?"บันทึกแล้ว":"บันทึก"}</button><button class="tb" data-ln="${key}">ส่งให้เพื่อน</button><button class="tb" data-cp="${key}">คัดลอก</button><button class="tb" data-sh="${key}">แชร์</button></div></div></article>`}
 
@@ -841,13 +846,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:#1d221e;color:#fff;padding:10px 16px;border-radius:12px;font:600 15px Sarabun,sans-serif;z-index:50;max-width:90vw;text-align:center";document.body.appendChild(el);}
  el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},2600);}
 async function shareTip(key){const x=ALL.find(a=>a.m.id+a.i===key);if(!x)return;
- const url=location.origin+location.pathname+"#"+x.m.id;
+ const url=location.origin+location.pathname+"#"+x.m.id+"-"+x.i;
  const tag="#"+x.m.name.replace(/\(.*?\)/g,"").replace(/[^\u0E00-\u0E7Fa-z0-9]/gi,"");
  const text=`เคล็ดลับ${x.m.name}: ${x.t[0]}\nทำไมได้ผล: ${x.t[1]}\n\nดูเคล็ดอื่นฟรีในแอปครัวเคล็ดลับ\n#ครัวเคล็ดลับ #เคล็ดลับทำอาหาร ${tag}`;
  doShare(text,url);}
 /* ส่งให้เพื่อนทาง LINE: เปิดหน้าเลือกเพื่อนใน LINE ทันที */
 function friendText(key){const x=ALL.find(a=>a.m.id+a.i===key);if(!x)return "";
- return `เห็นเคล็ดนี้แล้วนึกถึงเลย\n\nเคล็ดลับ${x.m.name}: ${x.t[0]}\nทำไมได้ผล: ${x.t[1]}\n\nดูต่อในแอปครัวเคล็ดลับ\n${location.origin+location.pathname+"#"+x.m.id}`;}
+ return `เห็นเคล็ดนี้แล้วนึกถึงเลย\n\nเคล็ดลับ${x.m.name}: ${x.t[0]}\nทำไมได้ผล: ${x.t[1]}\n\nดูต่อในแอปครัวเคล็ดลับ\n${location.origin+location.pathname+"#"+x.m.id+"-"+x.i+"-f"}`;}
 function lineTip(key){const t=friendText(key);if(t)location.href="https://line.me/R/share?text="+encodeURIComponent(t);}
 /* คัดลอกไปวางส่งเพื่อนทางไหนก็ได้ (LINE, Messenger, ฯลฯ) */
 async function copyTip(key){const t=friendText(key);if(!t)return;
@@ -858,7 +863,14 @@ async function doShare(text,url){
  try{await navigator.clipboard.writeText(text+"\n"+url);toast("คัดลอกแล้ว ไปวางใน LINE หรือ Facebook ได้เลย");}catch(e){toast("แชร์ไม่ได้ในเบราว์เซอร์นี้");}}
 $("shareApp").onclick=()=>doShare("ครัวเคล็ดลับ แอปรวมเคล็ดลับทำอาหารไทยจากแม่ค้าและครัวบ้าน ไม่สอนวิธีทำ มีแต่เคล็ดที่ทำให้อร่อยกว่าเดิม ใช้ฟรี ไม่ต้องสมัคร\n#ครัวเคล็ดลับ #เคล็ดลับทำอาหาร #อาหารไทย",location.origin+location.pathname);
 /* เปิดเมนูจากลิงก์ที่แชร์มา เช่น #pse */
-{const h=decodeURIComponent(location.hash.slice(1));if(MENUS.some(m=>m.id===h))setTimeout(()=>goMenu(h),50);}
+{const mt=decodeURIComponent(location.hash.slice(1)).match(/^([a-z0-9]+)(?:-(\d+))?(-f)?$/i);
+ if(mt&&MENUS.some(m=>m.id===mt[1]))setTimeout(()=>{goMenu(mt[1]);
+  if(mt[2]!==undefined)setTimeout(()=>{const a=document.querySelector(`#tips article[data-k="${mt[1]+mt[2]}"]`);if(a){a.scrollIntoView({behavior:"smooth",block:"center"});a.classList.add("hl");}},450);
+  if(mt[3])friendBanner();},50);}
+function friendBanner(){const d=document.createElement("div");d.className="fr";d.setAttribute("role","status");
+ d.innerHTML=`<button class="x" type="button" aria-label="ปิด">×</button><b>เพื่อนส่งเคล็ดนี้มาให้</b><p>ครัวเคล็ดลับ รวมเคล็ดลับทำอาหารไทยจากแม่ค้าและครัวบ้าน ใช้ฟรี ไม่ต้องสมัคร</p>`+(standalone?"":`<button class="btn" type="button" data-inst="1">ติดตั้งแอปไว้ดูต่อ</button>`);
+ document.body.appendChild(d);d.querySelector(".x").onclick=()=>d.remove();
+ const ib=d.querySelector("[data-inst]");if(ib)ib.onclick=()=>{d.remove();$("installBtn").click();};}
 $("q").addEventListener("input",e=>{q=e.target.value.trim();if(view!=="home")show("home");render();});
 
 /* ส่งเคล็ดลับ: ต้นแบบยังไม่มีระบบหลังบ้าน → เรียงข้อความแล้วแชร์/คัดลอก */
